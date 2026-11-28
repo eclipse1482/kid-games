@@ -36,9 +36,9 @@ button *{pointer-events:none}
 .rcol{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .hb{width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:20px;display:grid;place-items:center}
 #starBox{padding:4px 8px;font-weight:900;font-size:14px;text-align:center;white-space:nowrap}
+#modeTag{padding:3px 8px;font-weight:900;font-size:11px;text-align:center;white-space:nowrap;color:#5ff2a0}
 #apInfo{position:absolute;left:max(8px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + clamp(52px,9vh,66px));padding:5px 10px;font-weight:800;font-size:clamp(11px,2vh,14px);display:flex;align-items:center;gap:8px}
 #apArrow{width:22px;height:22px;display:inline-block;font-size:18px;text-align:center;line-height:22px;color:#5ff2a0;font-weight:900}
-/* stick */
 #stickZone{position:absolute;left:0;bottom:0;width:45%;height:62%;pointer-events:auto;touch-action:none}
 #stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:clamp(130px,30vh,190px);aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle,#ffffff14 0 55%,#ffffff26 56% 58%,#ffffff10 59%);border:3px solid #ffffff55;pointer-events:none}
@@ -47,10 +47,9 @@ button *{pointer-events:none}
 #stick::after{top:50%;left:8%;right:8%;height:2px;transform:translateY(-50%)}
 #knob{position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
   background:radial-gradient(circle at 40% 35%,#ffe27a,#e0a010);border:3px solid #fff;box-shadow:0 4px 10px #0009;display:grid;place-items:center;font-size:clamp(16px,3.6vh,24px);z-index:2}
-.sl{position:absolute;font-size:clamp(14px,2.6vh,18px);font-weight:900;color:#ffffffcc;text-shadow:0 1px 3px #000}
+.sl{position:absolute;font-size:clamp(10px,2vh,13px);font-weight:900;color:#ffffffdd;text-shadow:0 1px 3px #000;white-space:nowrap}
 #slU{left:50%;top:-4px;transform:translate(-50%,-100%)}#slD{left:50%;bottom:-4px;transform:translate(-50%,100%)}
-#slL{left:-6px;top:50%;transform:translate(-100%,-50%)}#slR{right:-6px;top:50%;transform:translate(100%,-50%)}
-/* right side */
+#slL{left:-6px;top:50%;transform:translate(-100%,-50%);font-size:clamp(14px,2.6vh,18px)}#slR{right:-6px;top:50%;transform:translate(100%,-50%);font-size:clamp(14px,2.6vh,18px)}
 #rightPad{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
 #btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cb{width:clamp(60px,12vh,80px);height:clamp(54px,11vh,72px);border-radius:14px;background:var(--panel);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -76,7 +75,6 @@ button *{pointer-events:none}
   #mini{width:clamp(96px,14vh,130px);height:clamp(96px,14vh,130px)} .g{min-width:62px;padding:3px 6px} #gauges{gap:4px}
   #thr{height:clamp(170px,26vh,240px)} #stick{width:clamp(120px,19vh,170px)} }
 @keyframes fadeout{to{opacity:0;visibility:hidden}}
-/* overlays */
 .ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:10px;background:#071222d8;backdrop-filter:blur(3px)}
 .ov.hidden{display:none}
 .card{width:min(680px,100%);max-height:calc(100dvh - 20px);overflow:auto;background:linear-gradient(#183255,#0e1f38);border:1px solid var(--line);border-radius:22px;padding:16px 18px;text-align:center;display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
@@ -87,12 +85,15 @@ button *{pointer-events:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ch{border-radius:14px;padding:9px 12px;background:#ffffff14;border:3px solid transparent;font-weight:900;font-size:14px;display:flex;align-items:center;gap:6px}
 .ch.on{border-color:var(--gold);background:#4a3c0c}
+.ch.mode{flex:1 1 200px;flex-direction:column;gap:2px}
+.ch.mode small{font-size:11px;color:var(--dim);font-weight:700}
 .sw{width:42px;height:42px;border-radius:50%;border:3px solid #ffffff44}
 .sw.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
 .go{padding:14px;border-radius:15px;font-weight:900;font-size:clamp(17px,3.4vh,22px);letter-spacing:1px;color:#062612;background:linear-gradient(#8dffb4,#22b866);box-shadow:0 5px 0 #148a4a}
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 #148a4a}
 .go.blue{background:linear-gradient(#9fd8ff,#2a7fd0);color:#fff;box-shadow:0 5px 0 #144f8a}
 .go.grey{background:#2c4466;color:#fff;box-shadow:0 5px 0 #18283e}
+.goRow{display:flex;gap:8px}.goRow .go{flex:1}
 .big{font-size:clamp(54px,12vh,90px)}
 .ver{font-size:10px;color:var(--dim);font-weight:800;opacity:.7}
 #mapCard{width:min(980px,100%);height:calc(100dvh - 20px);display:flex;flex-direction:column;gap:8px;background:linear-gradient(#183255,#0e1f38);border-radius:22px;padding:10px;border:1px solid var(--line)}
@@ -115,11 +116,11 @@ button *{pointer-events:none}
   <div id="apInfo" class="box"><span id="apArrow">▲</span><span id="apTxt"></span></div>
   <div id="topC"><canvas id="compass"></canvas><div id="msg"></div></div>
   <div id="topR">
-    <div class="rcol"><div id="starBox" class="box">⭐ <span id="stars">0</span></div><button class="hb" id="menuBtn" type="button" aria-label="Menu">⏸️</button></div>
+    <div class="rcol"><div id="starBox" class="box">⭐ <span id="stars">0</span></div><div id="modeTag" class="box"></div><button class="hb" id="menuBtn" type="button" aria-label="Menu">⏸️</button></div>
     <canvas id="mini" aria-label="Map"></canvas>
   </div>
   <div id="stickZone"></div>
-  <div id="stick"><div id="knob" class="emo">✈️</div><span class="sl" id="slU">⬆</span><span class="sl" id="slD">⬇</span><span class="sl" id="slL">⟲</span><span class="sl" id="slR">⟳</span></div>
+  <div id="stick"><div id="knob" class="emo">✈️</div><span class="sl" id="slU">⬆ NOSE DOWN</span><span class="sl" id="slD">⬇ CLIMB</span><span class="sl" id="slL">⟲</span><span class="sl" id="slR">⟳</span></div>
   <div id="rightPad">
     <div id="btns">
       <button class="cb on" id="gearB" type="button"><span class="ce emo">🛞</span><span class="cl" id="gearL">WHEELS DOWN</span></button>
@@ -137,17 +138,15 @@ button *{pointer-events:none}
   <div class="card">
     <div class="big emo">✈️</div>
     <h1>SKY PILOT</h1>
-    <p>Fly anywhere! Push <b>POWER</b> up, roll down the runway, then pull the stick <b>UP</b> to fly. Fly through ⭐ golden rings, explore the mountains, and land on any runway. Watch out for trees and hills!</p>
-    <div class="sec">START AT</div>
+    <p>Fly anywhere! Push <b>POWER</b> up, roll down the runway, then pull the stick <b>back (down)</b> to fly. Fly through ⭐ golden rings, explore the mountains, and land on any runway. Watch out for trees and hills!</p>
+    <div class="sec">HOW HARD?</div>
+    <div class="row" id="modeOpt"></div>
+    <div class="sec">AIRPORT</div>
     <div class="row" id="apList"></div>
     <div class="sec">PLANE COLOR</div>
     <div class="row" id="colors"></div>
-    <div class="sec">STICK</div>
-    <div class="row" id="stickOpt"></div>
-    <div class="sec">HELPER</div>
-    <div class="row" id="helpOpt"></div>
-    <button class="go" id="startBtn" type="button">LET'S FLY! ✈️</button>
-    <div class="ver">Version 1 · Keyboard: arrows/WASD steer · Shift/Ctrl power · G wheels · F flaps · B brake · C camera · M map</div>
+    <div class="goRow"><button class="go" id="startBtn" type="button">TAKE OFF 🛫</button><button class="go blue" id="landBtn" type="button">PRACTICE LANDING 🛬</button></div>
+    <div class="ver">Version 2 · Keyboard: arrows/WASD steer (⬆ = nose down, ⬇ = climb) · Shift/Ctrl power · G wheels · F flaps · B brake · C camera · M map</div>
   </div>
 </div>
 <div class="ov hidden" id="crash">
@@ -155,14 +154,14 @@ button *{pointer-events:none}
     <div class="big emo" id="crE">💥</div>
     <h2 id="crH">BOOM!</h2>
     <p id="crP"></p>
-    <button class="go" id="againBtn" type="button">TRY AGAIN 🛫</button>
+    <button class="go" id="againBtn" type="button">TRY AGAIN 🛬</button>
     <button class="go blue" id="skyBtn" type="button">START IN THE SKY ☁️</button>
     <button class="go grey" id="crMap" type="button">PICK ON THE MAP 🗺️</button>
   </div>
 </div>
 <div class="ov hidden" id="mapOv">
   <div id="mapCard">
-    <div id="mapHead"><button class="hb" id="mapClose" type="button">✖️</button><b>🗺️ Tap an airport to start there — or tap anywhere to fly there in the sky!</b><span style="width:44px"></span></div>
+    <div id="mapHead"><button class="hb" id="mapClose" type="button">✖️</button><b>🗺️ Tap an airport to get ready to land there — or tap anywhere to fly there in the sky!</b><span style="width:44px"></span></div>
     <div id="mapWrap"><canvas id="bigMap" width="900" height="900"></canvas></div>
   </div>
 </div>
@@ -206,10 +205,17 @@ for(const a of APS){
   if(a.elev==null) a.elev=Math.max(12,Math.round(rawH(a.x,a.z)));
   a.hu=a.len/2+260; a.vc=(a.w/2+260-(a.w/2+140))/2; a.hv=(a.w/2+260+a.w/2+140)/2; a.reach=a.hu+a.hv+900;
 }
+const APR=3400;   // approach corridor length (both runway ends) kept clear of hills
+for(const a of APS) a.reach2=a.len/2+APR+600;
 function heightAt(x,z){
   let h=rawH(x,z);
-  for(const a of APS){ const dx=x-a.x, dz=z-a.z; if(dx>a.reach||dx<-a.reach||dz>a.reach||dz<-a.reach) continue;
-    const u=dx*a.dx+dz*a.dz, v=dx*a.px+dz*a.pz, e=Math.max(Math.abs(u)-a.hu,Math.abs(v-a.vc)-a.hv,0);
+  for(const a of APS){ const dx=x-a.x, dz=z-a.z; if(dx>a.reach2||dx<-a.reach2||dz>a.reach2||dz<-a.reach2) continue;
+    const u=dx*a.dx+dz*a.dz, v=dx*a.px+dz*a.pz;
+    // carve a gentle valley under each approach path so you can always fly straight in to land
+    const ad=Math.abs(u)-a.len/2;
+    if(ad>-200&&ad<APR){ const cap=Math.max(3,a.elev+Math.max(0,ad)*.032), wv=sstep(260+Math.max(0,ad)*.12,140+Math.max(0,ad)*.08,Math.abs(v)), wu=sstep(APR,APR-700,ad);
+      if(h>cap) h-=(h-cap)*wv*wu; }
+    const e=Math.max(Math.abs(u)-a.hu,Math.abs(v-a.vc)-a.hv,0);
     if(e<700){ const t=sstep(0,700,e); h=a.elev+(h-a.elev)*t; } }
   return h;
 }
@@ -217,9 +223,9 @@ function apLocal(a,x,z){ const dx=x-a.x, dz=z-a.z; return [dx*a.dx+dz*a.dz, dx*a
 function runwayAt(x,z,m){ m=m||0; for(const a of APS){ const [u,v]=apLocal(a,x,z); if(Math.abs(u)<a.len/2+m&&Math.abs(v)<a.w/2+m) return a; } return null; }
 function nearAirport(x,z,r){ let best=null,bd=r||1e12; for(const a of APS){ const d=Math.hypot(x-a.x,z-a.z); if(d<bd){ bd=d; best=a; } } return best?{a:best,d:bd}:null; }
 function inAirportZone(x,z,m){ for(const a of APS){ const [u,v]=apLocal(a,x,z); if(Math.abs(u)<a.hu+m&&Math.abs(v-a.vc)<a.hv+m) return true; } return false; }
+function airportZoneAt(x,z,m){ for(const a of APS){ const [u,v]=apLocal(a,x,z); if(Math.abs(u)<a.hu+m&&Math.abs(v-a.vc)<a.hv+m) return a; } return null; }
 
 const CH=1000, NSEG=50, FSEG=16, NEAR=2, TREE_R=3, VIEW=8, GS=CH/NSEG;
-/* ground height that matches the near terrain mesh exactly */
 function groundH(x,z){
   const i=Math.floor(x/GS), j=Math.floor(z/GS), fx=x/GS-i, fz=z/GS-j;
   const a=heightAt(i*GS,j*GS), b=heightAt((i+1)*GS,j*GS), c=heightAt(i*GS,(j+1)*GS);
@@ -284,7 +290,6 @@ const LDIR=(()=>{ const v=[.45,.8,.35], l=Math.hypot(...v); return v.map(x=>x/l)
 gl.uniform3fv(U.uL,LDIR); gl.uniform3fv(U.uFogC,SKYC); gl.uniform1f(U.uAlpha,1); gl.uniform3f(U.uTint,1,1,1); gl.uniform1f(U.uVar,0);
 const FOG=[2600,7300], NOFOG=[1e7,2e7];
 
-/* geometry builder: non-indexed triangles */
 class Geo{ constructor(){ this.p=[]; this.n=[]; this.c=[]; }
   v(p,n,c,e){ this.p.push(p[0],p[1],p[2]); this.n.push(n[0],n[1],n[2]); this.c.push(c[0],c[1],c[2],e||0); }
   tri(a,b,c,n,col,e){ this.v(a,n,col,e); this.v(b,n,col,e); this.v(c,n,col,e); }
@@ -305,7 +310,6 @@ function box(g,cx,cy,cz,sx,sy,sz,col,ry,e,taper){
   g.quad(P(-hx,-hy,-hz),P(-hx,hy,-hz),P(-hx,hy,hz),P(-hx,-hy,hz),N(-1,0,0),col,e);
 }
 function cyl(g,cx,cy,cz,r0,r1,h,seg,col,e,axis){
-  // along +y (axis 'z' = along +z)
   const T=(x,y,z)=>axis==='z'?[cx+x,cy+z,cz+y]:[cx+x,cy+y,cz+z];
   const TN=(x,y,z)=>axis==='z'?[x,z,y]:[x,y,z];
   for(let i=0;i<seg;i++){ const a0=i/seg*Math.PI*2, a1=(i+1)/seg*Math.PI*2, c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1), am=(a0+a1)/2;
@@ -320,7 +324,7 @@ function sphere(g,cx,cy,cz,r,su,sv,col,e,sy){
   for(let j=0;j<sv;j++) for(let i=0;i<su;i++){ const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),d=P(i,j+1);
     g.v(a[0],a[1],col,e); g.v(b[0],b[1],col,e); g.v(c[0],c[1],col,e); g.v(a[0],a[1],col,e); g.v(c[0],c[1],col,e); g.v(d[0],d[1],col,e); }
 }
-function upload(g,inst){
+function upload(g){
   const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
   const bufs=[];
   const put=(loc,arr,sz)=>{ const b=gl.createBuffer(); bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0); };
@@ -328,7 +332,6 @@ function upload(g,inst){
   gl.bindVertexArray(null);
   return {vao,count:g.count,bufs};
 }
-/* make an instanced VAO that shares a mesh's buffers */
 function instVAO(m,instData,dynamic){
   const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
   const sizes=[3,3,4];
@@ -338,9 +341,8 @@ function instVAO(m,instData,dynamic){
   gl.bindVertexArray(null);
   return {vao,ib,n:instData.length/4,count:m.count};
 }
-/* mat4 (column-major) */
 function persp(fov,asp,n,f){ const t=1/Math.tan(fov/2), o=new Float32Array(16); o[0]=t/asp; o[5]=t; o[10]=(f+n)/(n-f); o[11]=-1; o[14]=2*f*n/(n-f); return o; }
-function view(dir,up){ // eye at origin
+function view(dir,up){
   const fl=Math.hypot(...dir), f=dir.map(v=>v/fl);
   let s=[f[1]*up[2]-f[2]*up[1],f[2]*up[0]-f[0]*up[2],f[0]*up[1]-f[1]*up[0]]; const sl=Math.hypot(...s)||1; s=s.map(v=>v/sl);
   const u=[s[1]*f[2]-s[2]*f[1],s[2]*f[0]-s[0]*f[2],s[0]*f[1]-s[1]*f[0]];
@@ -366,7 +368,6 @@ function buildTerrain(cx,cz,seg){
   }
   const idx=[];
   for(let j=0;j<seg;j++) for(let i=0;i<seg;i++){ const a=j*n+i, b=a+1, c=a+n, d=c+1; idx.push(a,c,b,b,c,d); }
-  // skirts hide gaps between detail levels
   const edges=[[...Array(n).keys()].map(i=>i), [...Array(n).keys()].map(i=>(n-1)*n+i), [...Array(n).keys()].map(j=>j*n), [...Array(n).keys()].map(j=>j*n+n-1)];
   for(const e of edges){ const base=k;
     for(const s of e){ P[k*3]=P[s*3]; P[k*3+1]=P[s*3+1]-60; P[k*3+2]=P[s*3+2]; N.set(N.subarray(s*3,s*3+3),k*3); C.set(C.subarray(s*4,s*4+4),k*4); k++; }
@@ -377,12 +378,11 @@ function buildTerrain(cx,cz,seg){
   gl.bindVertexArray(null);
   return {vao,count:idx.length,bufs};
 }
-/* trees */
 const pineG=new Geo(); box(pineG,0,2,0,1.2,4,1.2,[.45,.3,.18]); cyl(pineG,0,3,0,5,0,8,7,[.16,.42,.2]); cyl(pineG,0,7,0,4,0,7,7,[.18,.47,.22]); cyl(pineG,0,11,0,2.8,0,6.5,7,[.2,.52,.24]);
 const roundG=new Geo(); box(roundG,0,2.5,0,1.3,5,1.3,[.48,.33,.2]); sphere(roundG,0,9,0,5.5,8,6,[.3,.58,.22],0,1.05);
 const pineM=upload(pineG), roundM=upload(roundG);
 const PINE_TOP=17, ROUND_TOP=14.5;
-function inApproach(x,z){ for(const a of APS){ const [u,v]=apLocal(a,x,z); if(Math.abs(u)<a.len/2+2600&&Math.abs(v)<120+Math.max(0,Math.abs(u)-a.len/2)*.12) return true; } return false; }
+function inApproach(x,z){ for(const a of APS){ const [u,v]=apLocal(a,x,z); if(Math.abs(u)<a.len/2+3200&&Math.abs(v)<140+Math.max(0,Math.abs(u)-a.len/2)*.14) return true; } return false; }
 function buildTrees(cx,cz){
   const x0=cx*CH, z0=cz*CH, sp=24, pines=[], rounds=[], list=[];
   for(let gz=0;gz<CH/sp;gz++) for(let gx=0;gx<CH/sp;gx++){
@@ -433,14 +433,11 @@ function buildAirport(a){
   for(let u=-L+90;u<L-90;u+=50) rect(u,u+28,-.8,.8,.16,[.96,.96,.96]);
   for(const s of [-1,1]){ for(let k=0;k<6;k++){ const v=-hw+4+k*(hw*2-8)/5.5; rect(s*L-(s>0?40:0),s*L+(s<0?40:0),v,v+2.4,.16,[.96,.96,.96]); }
     rect(s>0?L-260:-L+200,s>0?L-200:-L+260,-hw+5,-hw+11,.16,[.96,.96,.96]); rect(s>0?L-260:-L+200,s>0?L-200:-L+260,hw-11,hw-5,.16,[.96,.96,.96]); }
-  // taxiway + apron
   rect(-20,20,hw,hw+110,.1,[.38,.38,.4]); rect(-180,180,hw+110,hw+190,.1,[.4,.4,.42]);
-  // edge lights + green end beacons (help find the runway from far away)
   for(let u=-L;u<=L;u+=80) for(const v of [-hw-3,hw+3]){ const p=W(u,v,.5); box(g,p[0],p[1],p[2],1,1,1,[1,.95,.6],ry,1); }
   for(const s of [-1,1]) for(const v of [-hw-8,hw+8]){ const p=W(s*(L+40),v,0); box(g,p[0],e+70,p[2],2.2,140,2.2,[.3,1,.5],ry,1); box(g,p[0],e+141,p[2],6,4,6,[.6,1,.7],ry,1); }
-  // tower, hangars, windsock
   let p=W(0,hw+230,0); box(g,p[0],e+14,p[2],8,28,8,[.92,.9,.86],ry); box(g,p[0],e+31,p[2],12,6,12,[.45,.75,.95],ry,.3); box(g,p[0],e+34.5,p[2],13,1.2,13,[.3,.3,.35],ry);
-  for(const u of [-110,110]){ p=W(u,hw+250,0); box(g,p[0],e+8,p[2],34,16,26,[.75,.78,.82],ry); box(g,p[0],e+17,p[2],36,2.5,28,[.6,.25,.2],ry); box(g,p[0],e+6.5,p[2]+0,20,13,26.4,[.35,.38,.42],ry); }
+  for(const u of [-110,110]){ p=W(u,hw+250,0); box(g,p[0],e+8,p[2],34,16,26,[.75,.78,.82],ry); box(g,p[0],e+17,p[2],36,2.5,28,[.6,.25,.2],ry); box(g,p[0],e+6.5,p[2],20,13,26.4,[.35,.38,.42],ry); }
   p=W(L*.5,-hw-40,0); box(g,p[0],e+5,p[2],.5,10,.5,[.9,.9,.9],ry); cyl(g,p[0],e+9.4,p[2],1,0.45,5,8,[1,.5,.1],.2,'z');
   return upload(g);
 }
@@ -465,13 +462,11 @@ const RINGS=[];
     RINGS.push({x,z,y:Math.max(h,0)+160+rnd()*380,yaw:rnd()*Math.PI*2}); }
   for(const r of RINGS){ r.nx=Math.sin(r.yaw); r.nz=-Math.cos(r.yaw); r.got=false; r.prev=null; r.fade=0; }
 })();
-/* clouds */
 const puffM=(()=>{ const g=new Geo(); sphere(g,0,0,0,1,10,7,[1,1,1],.55,.62); return upload(g); })();
 const cloudVAO=(()=>{ const d=[]; let s=99; const rnd=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
   for(let i=0;i<90;i++){ const ang=rnd()*Math.PI*2, rad=Math.sqrt(rnd())*30000, x=Math.cos(ang)*rad, z=Math.sin(ang)*rad, y=900+rnd()*900, n=5+Math.floor(rnd()*6);
     for(let k=0;k<n;k++) d.push(x+(rnd()-.5)*260,y+(rnd()-.3)*50,z+(rnd()-.5)*140,40+rnd()*70); }
   return instVAO(puffM,new Float32Array(d)); })();
-/* sky dome, sun, water */
 const skyM=(()=>{ const g=new Geo(), su=24, sv=12, R=13000;
   const col=y=>y>0?[lerp(SKYC[0],TOPC[0],Math.pow(y,.6)),lerp(SKYC[1],TOPC[1],Math.pow(y,.6)),lerp(SKYC[2],TOPC[2],Math.pow(y,.6))]:SKYC;
   for(let j=0;j<sv;j++) for(let i=0;i<su;i++){ const P=(i,j)=>{ const th=i/su*Math.PI*2, ph=j/sv*Math.PI; return [Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)]; };
@@ -506,24 +501,47 @@ function buildPlane(col){
    ============================================================= */
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const norm=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; };
-const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-const S={pos:[0,0,0],F:[0,0,1],U:[0,1,0],R:[-1,0,0],v:0,sink:0,thr:0,gear:true,gearT:1,flaps:false,brake:false,grounded:true,gh:0,th:0,
-  crashed:false,crashT:0,crashPos:null,airT:0,groundT:0,tdVs:0,landAp:null,lastAp:APS[0],prop:0,beepT:0};
+const S={pos:[0,0,0],F:[0,0,1],U:[0,1,0],R:[-1,0,0],v:0,sink:0,vs:0,thr:0,gear:true,gearT:1,flaps:false,brake:false,grounded:true,gh:0,th:0,
+  crashed:false,crashT:0,crashPos:null,airT:0,groundT:0,tdVs:0,landAp:null,lastAp:APS[0],prop:0,beepT:0,assist:false};
 const IN={sx:0,sy:0,kp:0,kr:0,kt:0};
-let OPT={color:0,real:false,helper:true,ap:0};
-try{ Object.assign(OPT,JSON.parse(localStorage.getItem('sky-pilot-opt')||'{}')); }catch(e){}
+let OPT={color:0,easy:true,ap:0,helper:true};
+try{ const o=JSON.parse(localStorage.getItem('sky-pilot-opt')||'{}'); if(o.color!=null) OPT.color=o.color; if(o.ap!=null) OPT.ap=o.ap; if(o.easy!=null) OPT.easy=o.easy; }catch(e){}
 let STARS=0; try{ STARS=+localStorage.getItem('sky-pilot-stars')||0; }catch(e){}
-function saveOpt(){ try{ localStorage.setItem('sky-pilot-opt',JSON.stringify(OPT)); localStorage.setItem('sky-pilot-stars',STARS); }catch(e){} }
+function saveOpt(){ try{ localStorage.setItem('sky-pilot-opt',JSON.stringify({color:OPT.color,ap:OPT.ap,easy:OPT.easy})); localStorage.setItem('sky-pilot-stars',STARS); }catch(e){} }
 let camMode=0, running=false, paused=true;
 function orient(){ S.F=norm(S.F); S.R=norm(cross(S.F,S.U)); S.U=cross(S.R,S.F); }
 function setGroundOrient(){ const c=Math.cos(S.th); S.F=[Math.sin(S.gh)*c,Math.sin(S.th),-Math.cos(S.gh)*c]; S.U=[0,1,0]; orient(); }
-const stallV=()=>S.flaps?26:32;
-function resetCommon(){ S.crashed=false; S.sink=0; S.airT=0; S.groundT=0; S.landAp=null; S.brake=false; particles.length=0; evMsg=null; $('crash').classList.add('hidden'); }
+const stallV=()=>OPT.easy?(S.flaps?19:23):(S.flaps?26:32);
+function resetCommon(){ S.crashed=false; S.sink=0; S.vs=0; S.airT=0; S.groundT=0; S.landAp=null; S.brake=false; S.assist=false; particles.length=0; evMsg=null; $('crash').classList.add('hidden'); }
 function spawnRunway(a){
   resetCommon();
   const u=-a.len/2+70; S.pos=[a.x+a.dx*u,a.elev+2.12,a.z+a.dz*u]; S.gh=a.h; S.th=0; setGroundOrient();
   S.v=0; S.thr=0; S.gear=true; S.gearT=1; S.flaps=false; S.grounded=true; S.lastAp=a; snapCam=true;
   showEv('Welcome to '+a.n+'! '+a.e,'good',3);
+}
+/* ---- ready-to-land start: lined up on the runway, gliding down, wheels + flaps down ---- */
+const APPR_D=2600, TD=250;
+const sinkAt=v=>clamp(1-(v/46)*(v/46),0,1)*7;          // natural gentle sink with flaps down
+function speedForSlope(sl){ let best=40,bd=1e9; for(let v=30;v<=44;v+=.25){ const d=Math.abs(sinkAt(v)/v-sl); if(d<bd){ bd=d; best=v; } } return best; }
+function approachPlan(a){
+  let best=null;
+  for(const sl of [.042,.055,.07,.085,.1,.12]){
+    for(const s of [1,-1]){
+      const hx=a.dx*s, hz=a.dz*s; let need=-1e9;
+      for(let d=0;d<=APPR_D;d+=50){ const x=a.x-hx*(a.len/2+d), z=a.z-hz*(a.len/2+d), glide=a.elev+2+(d+TD)*sl;
+        need=Math.max(need,Math.max(heightAt(x,z),0)+40-glide); }
+      if(!best||need<best.need) best={s,hx,hz,need,sl};
+    }
+    if(best.need<=0) break;
+  }
+  const b=best, sl=b.sl, y=a.elev+2+(APPR_D+TD)*sl+Math.max(0,b.need);
+  return {hx:b.hx,hz:b.hz,sl,x:a.x-b.hx*(a.len/2+APPR_D),z:a.z-b.hz*(a.len/2+APPR_D),y,v:speedForSlope((y-a.elev-2)/(APPR_D+TD))};
+}
+function spawnApproach(a){
+  resetCommon();
+  const p=approachPlan(a); S.pos=[p.x,p.y,p.z]; S.gh=Math.atan2(p.hx,-p.hz); S.th=0; setGroundOrient();
+  S.v=p.v; S.thr=.00062*p.v*p.v*1.65/6.2; S.sink=-sinkAt(p.v); S.gear=true; S.gearT=1; S.flaps=true; S.grounded=false; S.airT=10; S.lastAp=a; snapCam=true;
+  showEv('🛬 Get ready to land at '+a.n+'! Follow the runway and let the plane sink slowly','good',5);
 }
 function spawnAir(x,z,hdg){
   resetCommon();
@@ -534,10 +552,31 @@ function spawnAir(x,z,hdg){
 const heading=()=>Math.atan2(S.F[0],-S.F[2]);
 const bankA=()=>Math.asin(clamp(-S.R[1],-1,1));
 const pitchA=()=>Math.asin(clamp(S.F[1],-1,1));
-function controls(){
-  let p=(OPT.real?IN.sy:-IN.sy)+IN.kp, r=IN.sx+IN.kr;
-  return [clamp(p,-1,1),clamp(r,-1,1)];
+/* pilot stick: push forward (up on screen) = nose down, pull back (down on screen) = climb */
+function controls(){ return [clamp(IN.sy+IN.kp,-1,1),clamp(IN.sx+IN.kr,-1,1)]; }
+function yawBy(a){ const c=Math.cos(a), s=Math.sin(a), ry=v=>[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c]; S.F=ry(S.F); S.U=ry(S.U); orient(); }
+/* EASY landing helper: when lined up near a runway, gently steer onto the centerline */
+function landingAssist(dt){
+  S.assist=false; S.glideAdj=0;
+  if(!OPT.easy||S.grounded||S.gearT<.5) return;
+  const n=nearAirport(S.pos[0],S.pos[2]); if(!n||n.d>a_reach(n.a)) return;
+  const a=n.a, s=Math.sign(S.F[0]*a.dx+S.F[2]*a.dz)||1, [u0,v0]=apLocal(a,S.pos[0],S.pos[2]), u=u0*s, v=v0*s;
+  if(u>a.len/2-100||u<-(a.len/2+5500)) return;
+  const agl=S.pos[1]-a.elev; if(agl>800) return;
+  if(Math.abs(v)>400+Math.max(0,-u-a.len/2)*.25) return;
+  const ahead=Math.max(250,Math.min(900,-u*.3)), tx=a.dx*s*ahead+a.px*s*(-v), tz=a.dz*s*ahead+a.pz*s*(-v);
+  let diff=Math.atan2(tx,-tz)-heading(); diff=Math.atan2(Math.sin(diff),Math.cos(diff));
+  if(Math.abs(diff)>1.3) return;
+  S.assist=true;
+  if(Math.abs(IN.sx+IN.kr)<.3) yawBy(-clamp(diff*.9,-.3,.3)*dt);
+  // glide helper: come down along a straight line to the touchdown spot
+  if(Math.abs(IN.sy+IN.kp)<.15&&S.thr<.6){
+    const dist=Math.max(0,(-a.len/2+TD)-u), agl2=S.pos[1]-2-a.elev;
+    const vsd=dist>60?clamp(-agl2/(dist/Math.max(S.v,20)),-4.5,-.4):-1.2;
+    S.glideAdj=vsd-(S.F[1]*S.v+S.sink);
+  }
 }
+function a_reach(a){ return a.len/2+6000; }
 function step(dt){
   if(S.crashed) return;
   S.thr=clamp(S.thr+IN.kt*dt*.6,0,1);
@@ -546,6 +585,7 @@ function step(dt){
   const [pin,rin]=controls(), g=9.8, sv=stallV();
   if(S.grounded){
     S.groundT+=dt;
+    if(OPT.easy&&S.landAp){ S.thr=0; S.brake=true; }
     const steer=rin*.55*clamp(.25+S.v/8,0,1)*(S.v>30?.45:1);
     if(S.v>.3||Math.abs(rin)>.05) S.gh+=steer*dt;
     if(pin>.15&&S.v>sv*.85) S.th=approach(S.th,.2*pin,dt*.35); else S.th=approach(S.th,0,dt*.5);
@@ -556,71 +596,80 @@ function step(dt){
     const gh=groundH(S.pos[0],S.pos[2]);
     if(gh<-.4){ crash('water'); return; }
     S.pos[1]=gh+2;
-    if(S.th>.04&&S.v>sv){ S.grounded=false; S.sink=0; S.airT=0; S.landAp=null; sfx.whoosh(); showEv('Up, up and away! 🎉','good',2.5); }
-    if(S.landAp&&S.v<5){ finishLanding(); }
+    if(S.th>.04&&S.v>sv){ S.grounded=false; S.sink=0; S.airT=0; S.landAp=null; S.brake=false; sfx.whoosh(); showEv('Up, up and away! 🎉','good',2.5); }
+    if(S.landAp&&S.v<5){ S.brake=false; finishLanding(); }
     treeHit();
     return;
   }
   S.airT+=dt;
-  const eff=clamp(S.v/38,.25,1.15), bank=bankA(), pa=pitchA();
-  let pr=pin*.9*eff, rr=rin*1.75*eff;
+  const eff=clamp(S.v/38,.25,1.15), pa=pitchA();
+  let pr=pin*.9*eff*(OPT.easy?.75:1), rr;
+  // helper: the stick asks for a bank angle instead of rolling over; wings level when you let go
+  const full=Math.atan2(-S.R[1],S.U[1]), maxBank=OPT.easy?.7:.95;
   if(OPT.helper){
-    // helper: the stick asks for a bank angle (max 55°) instead of rolling over
-    const full=Math.atan2(-S.R[1],S.U[1]); rr=clamp((rin*.95-full)*2.2,-1.6,1.6)*Math.max(eff,.5);
-    if(Math.abs(pin)<.12) pr+=-pa*.25;
-    if(pa>.7&&pr>0) pr*=Math.max(0,(.95-pa)/.25); if(pa<-.6&&pr<0) pr*=Math.max(0,(pa+.85)/.25);
-  }
+    rr=clamp((rin*maxBank-full)*2.2,-1.6,1.6)*Math.max(eff,.5);
+    if(Math.abs(pin)<.12) pr+=-pa*(OPT.easy?.6:.25);
+    const aglN=S.pos[1]-2-Math.max(groundH(S.pos[0],S.pos[2]),0);
+    const up=OPT.easy?.45:.7, dn=OPT.easy?(aglN<250?-.12:-.35):-.6;
+    // EASY ground safety: close to the ground and dropping fast? gently lift the nose
+    if(OPT.easy&&aglN<200&&S.vs<-4.5) pr+=clamp((-4.5-S.vs)*.12,0,.9)*(1-aglN/200);
+    if(pa>up&&pr>0) pr*=Math.max(0,(up+.25-pa)/.25); if(pa<dn&&pr<0) pr*=Math.max(0,(pa-dn+.25)/.25);
+  } else rr=rin*1.75*eff;
   const L=clamp((S.v-sv*.72)/(sv*.28),0,1);
-  if(L<1) pr-=(1-L)*.75;
-  // pitch about R, roll about F
+  if(L<1) pr-=(1-L)*(OPT.easy?.3:.75);
   let a=pr*dt, c=Math.cos(a), s=Math.sin(a);
   const F1=[S.F[0]*c+S.U[0]*s,S.F[1]*c+S.U[1]*s,S.F[2]*c+S.U[2]*s], U1=[S.U[0]*c-S.F[0]*s,S.U[1]*c-S.F[1]*s,S.U[2]*c-S.F[2]*s];
   S.F=F1; S.U=U1;
   a=rr*dt; c=Math.cos(a); s=Math.sin(a);
   const R2=[S.R[0]*c-S.U[0]*s,S.R[1]*c-S.U[1]*s,S.R[2]*c-S.U[2]*s], U2=[S.U[0]*c+S.R[0]*s,S.U[1]*c+S.R[1]*s,S.U[2]*c+S.R[2]*s];
   S.R=R2; S.U=U2; orient();
-  // turning from bank
-  const yr=-g*Math.tan(clamp(bank,-1.2,1.2))/Math.max(S.v,25)*L*Math.max(S.U[1],0);
-  a=yr*dt; c=Math.cos(a); s=Math.sin(a);
-  const ry=v=>[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c]; S.F=ry(S.F); S.U=ry(S.U); orient();
+  const bank=bankA();
+  yawBy(-g*Math.tan(clamp(bank,-1.2,1.2))/Math.max(S.v,25)*L*Math.max(S.U[1],0)*dt);
+  landingAssist(dt);
   const drag=.00062*S.v*S.v*(1+(S.gearT>.5?.25:0)+(S.flaps?.4:0)+(S.brake?.5:0));
   S.v=Math.max(0,S.v+(S.thr*6.2-drag-g*S.F[1])*dt);
-  // slower than cruise = less lift = the plane gently sinks (so pulling POWER back lets you come down)
+  if(OPT.easy) S.v=Math.min(S.v,95);
   const vRef=S.flaps?46:56, tgt=-clamp(1-(S.v/vRef)*(S.v/vRef),0,1)*7;
-  if(L<1) S.sink=Math.max(-45,S.sink-g*(1-L)*1.2*dt); else S.sink+=(tgt-S.sink)*Math.min(1,dt*1.5);
+  if(L<1) S.sink=Math.max(OPT.easy?-9:-45,S.sink-g*(1-L)*(OPT.easy?.5:1.2)*dt); else S.sink+=(tgt-S.sink)*Math.min(1,dt*1.5);
+  if(S.glideAdj) S.sink=clamp(S.sink+S.glideAdj*Math.min(1,dt*1.2),-6,1.5);
   const vel=[S.F[0]*S.v,S.F[1]*S.v+S.sink,S.F[2]*S.v];
   S.pos[0]+=vel[0]*dt; S.pos[1]+=vel[1]*dt; S.pos[2]+=vel[2]*dt; S.vs=vel[1];
-  // touching the ground?
+  // EASY: wheels drop by themselves when coming in to land
+  if(OPT.easy&&!S.gear){ const n=nearAirport(S.pos[0],S.pos[2]), agl=S.pos[1]-Math.max(groundH(S.pos[0],S.pos[2]),0);
+    if(n&&n.d<a_reach(n.a)&&agl<250){ S.gear=true; sfx.clunk(); showEv('Wheels down for landing! 🛞','good',2.5); } }
   const gh=groundH(S.pos[0],S.pos[2]), surf=Math.max(gh,0);
-  if(S.pos[1]-2<=surf){
-    const ap=runwayAt(S.pos[0],S.pos[2],2), b=bankA(), p2=pitchA();
-    if(gh<0&&!ap) return crash('water');
-    if(ap&&S.gearT>.95&&S.vs>-6.5&&Math.abs(b)<.4&&p2>-.14&&p2<.38&&S.v<62){
-      S.grounded=true; S.pos[1]=gh+2; S.gh=heading(); S.th=0; S.tdVs=S.vs; S.landAp=ap; S.sink=0; setGroundOrient();
-      sfx.chirp(); dust(4); if(S.thr>.5) showEv('Landed! Now pull POWER down and BRAKE 🛑','good',3); return; }
-    if(ap&&S.gearT<.95) return crash('gear');
-    if(ap&&S.vs<=-6.5) return crash('hard');
-    if(ap&&Math.abs(b)>=.4) return crash('wing');
-    if(ap) return crash('hard');
-    return crash(S.v>45||S.vs<-9||p2<-.2?'hill':'grass');
-  }
-  if(S.pos[1]-surf<45) treeHit();
+  if(S.pos[1]-2<=surf) touchdown(gh);
+  else if(S.pos[1]-surf<45) treeHit();
+}
+function touchdown(gh){
+  const E=OPT.easy, b=bankA(), p2=pitchA();
+  let ap=runwayAt(S.pos[0],S.pos[2],E?45:2);
+  if(!ap&&E&&gh>0) ap=airportZoneAt(S.pos[0],S.pos[2],0);
+  if(gh<0&&!ap) return crash('water');
+  const okGear=S.gearT>(E?.3:.95), okVs=S.vs>(E?-13:-6.5), okBank=Math.abs(b)<(E?.8:.4), okPitch=p2>(E?-.4:-.14)&&p2<(E?.6:.38), okSpd=S.v<(E?95:62);
+  if(ap&&okGear&&okVs&&okBank&&okPitch&&okSpd){
+    S.grounded=true; S.pos[1]=gh+2; S.gh=heading(); S.th=0; S.tdVs=S.vs; S.landAp=ap; S.sink=0; setGroundOrient();
+    sfx.chirp(); dust(4); showEv(E?'Touchdown! 🎉 Slowing down…':(S.thr>.5?'Landed! Now pull POWER down and BRAKE 🛑':'Touchdown! 🎉 Hold BRAKE 🛑'),'good',3); return; }
+  if(ap&&!okGear) return crash('gear');
+  if(ap&&!okBank) return crash('wing');
+  if(ap) return crash('hard');
+  return crash(S.v>45||S.vs<-9||p2<-.2?'hill':'grass');
 }
 function treeHit(){
-  const px=S.pos[0], pz=S.pos[2], py=S.pos[1]-1, cx=Math.floor(px/CH), cz=Math.floor(pz/CH);
+  const px=S.pos[0], pz=S.pos[2], py=S.pos[1]-1, cx=Math.floor(px/CH), cz=Math.floor(pz/CH), pad=OPT.easy?1:3;
   for(let dz=-1;dz<=1;dz++) for(let dx=-1;dx<=1;dx++){ const c=chunks.get((cx+dx)+','+(cz+dz)); if(!c||!c.trees) continue; const L=c.trees.list;
     for(let i=0;i<L.length;i+=4){ const ddx=L[i]-px; if(ddx>14||ddx<-14) continue; const ddz=L[i+1]-pz; if(ddz>14||ddz<-14) continue;
-      if(py<L[i+2]&&ddx*ddx+ddz*ddz<(L[i+3]+3)*(L[i+3]+3)){ crash('tree'); return; } } }
+      if(py<L[i+2]&&ddx*ddx+ddz*ddz<(L[i+3]+pad)*(L[i+3]+pad)){ crash('tree'); return; } } }
 }
 function finishLanding(){
-  const a=S.landAp, vs=S.tdVs; S.landAp=null; if(S.airT<8&&S.groundT<20&&false) return;
-  const n=vs>-1.8?3:vs>-3.5?2:1; STARS+=n; saveOpt(); S.lastAp=a;
+  const a=S.landAp, vs=S.tdVs; S.landAp=null;
+  const n=OPT.easy?(vs>-4?3:vs>-8?2:1):(vs>-1.8?3:vs>-3.5?2:1); STARS+=n; saveOpt(); S.lastAp=a;
   showEv((n===3?'Super smooth landing':n===2?'Nice landing':'You landed')+' at '+a.n+'! '+'⭐'.repeat(n),'good',4); sfx.fanfare();
 }
 const CRASH={
   tree:['🌲','Bonk! A tree!','The plane bumped into a tree. Stay higher until you reach a runway.'],
   water:['🌊','Splash!','Planes can’t land in the water. Find a gray runway to land on.'],
-  hill:['⛰️','Oops! A hill!','The plane flew into the ground. Pull the stick UP sooner and fly higher over mountains.'],
+  hill:['⛰️','Oops! A hill!','The plane flew into the ground. Pull the stick back (down) sooner and fly higher over mountains.'],
   grass:['🌾','Bumpy landing!','That was not a runway. Land on the long gray runways at the airports.'],
   gear:['🛞','Wheels up!','You forgot the WHEELS! Tap WHEELS DOWN before you land.'],
   hard:['💥','Too hard!','You came down too fast. Use less POWER and come down slowly and gently.'],
@@ -628,9 +677,11 @@ const CRASH={
 function crash(why){
   S.crashed=true; S.crashT=0; S.crashPos=S.pos.slice(); S.v=0; S.thr=0; S.why=why;
   if(why==='water'){ splash(); sfx.splash(); } else { boom(); sfx.boom(); }
-  setTimeout(()=>{ const c=CRASH[why]; $('crE').textContent=c[0]; $('crH').textContent=c[1]; $('crP').textContent=c[2]; $('crash').classList.remove('hidden'); },1700);
+  setTimeout(()=>{ if(!S.crashed) return; const c=CRASH[why]; $('crE').textContent=c[0]; $('crH').textContent=c[1]; $('crP').textContent=c[2];
+    const n=nearAirport(S.crashPos[0],S.crashPos[2]); $('skyBtn').textContent='LAND AT '+n.a.n.toUpperCase()+' (CLOSEST) '+n.a.e; $('skyBtn').style.display=n.a===S.lastAp?'none':'';
+    $('againBtn').textContent='TRY AGAIN AT '+S.lastAp.n.toUpperCase()+' 🛬';
+    $('crash').classList.remove('hidden'); },1700);
 }
-/* rings */
 let ringsGot=0;
 function ringsStep(dt){
   for(const r of RINGS){
@@ -638,11 +689,10 @@ function ringsStep(dt){
     const rx=S.pos[0]-r.x, ry=S.pos[1]-r.y, rz=S.pos[2]-r.z, d2=rx*rx+ry*ry+rz*rz;
     if(d2>250*250){ r.prev=null; continue; }
     const dz=rx*r.nx+rz*r.nz, rad=Math.sqrt(Math.max(0,d2-dz*dz));
-    if(r.prev!==null&&Math.sign(r.prev)!==Math.sign(dz)&&rad<26){ r.got=true; ringsGot++; STARS++; saveOpt(); sfx.ring(); showEv('⭐ Golden ring! '+ringsGot+' of '+RINGS.length,'good',2.5); sparkle(r); }
+    if(r.prev!==null&&Math.sign(r.prev)!==Math.sign(dz)&&rad<(OPT.easy?32:26)){ r.got=true; ringsGot++; STARS++; saveOpt(); sfx.ring(); showEv('⭐ Golden ring! '+ringsGot+' of '+RINGS.length,'good',2.5); sparkle(r); }
     r.prev=dz;
   }
 }
-/* particles */
 const particles=[];
 function puff(x,y,z,vx,vy,vz,s,life,kind){ particles.push({x,y,z,vx,vy,vz,s,life,max:life,kind}); }
 function boom(){ const [x,y,z]=S.pos; for(let i=0;i<40;i++) puff(x,y,z,(Math.random()-.5)*30,Math.random()*25,(Math.random()-.5)*30,2+Math.random()*3,1+Math.random()*1.2,'fire');
@@ -698,7 +748,6 @@ function render(){
     setM(T4(x0-e[0],-e[1],z0-e[2]));
     for(const t of [c.trees.pine,c.trees.round]) if(t){ gl.bindVertexArray(t.vao); gl.drawArraysInstanced(gl.TRIANGLES,0,t.count,t.n); } }
   gl.uniform1f(U.uVar,0);
-  // rings
   gl.bindVertexArray(ringM.vao);
   const tm=performance.now()/1000;
   for(const r of RINGS){ if(r.got&&r.fade>=1) continue; if(Math.hypot(r.x-e[0],r.z-e[2])>7500) continue;
@@ -706,9 +755,7 @@ function render(){
     if(r.got) gl.uniform3f(U.uTint,.4,1.2,.5); else gl.uniform3f(U.uTint,1,1,1);
     setM(basis([c*k,0,-s*k],[0,k,0],[s*k,0,c*k],[r.x-e[0],r.y-e[1],r.z-e[2]])); gl.drawArrays(gl.TRIANGLES,0,ringM.count); }
   gl.uniform3f(U.uTint,1,1,1);
-  // clouds
   setM(T4(-e[0],-e[1],-e[2])); gl.bindVertexArray(cloudVAO.vao); gl.drawArraysInstanced(gl.TRIANGLES,0,cloudVAO.count,cloudVAO.n);
-  // plane
   if(!S.crashed&&camMode!==2){
     const M=basis([-S.R[0],-S.R[1],-S.R[2]],S.U,S.F,[S.pos[0]-e[0],S.pos[1]-e[1],S.pos[2]-e[2]]);
     setM(M); gl.bindVertexArray(planeM.vao); gl.drawArrays(gl.TRIANGLES,0,planeM.count);
@@ -716,7 +763,6 @@ function render(){
     const pc=Math.cos(S.prop), ps=Math.sin(S.prop);
     setM(mul(M,new Float32Array([pc,ps,0,0,-ps,pc,0,0,0,0,1,0,0,-.05,4.75,1]))); gl.bindVertexArray(propM.vao); gl.drawArrays(gl.TRIANGLES,0,propM.count);
   }
-  // particles
   if(particles.length){
     setM(T4(-e[0],-e[1],-e[2]));
     const kinds={fire:[1.6,.7,.2],smoke:[.42,.42,.45],splash:[.85,.95,1.1],dust:[.85,.75,.55],spark:[1.6,1.4,.4]};
@@ -769,7 +815,7 @@ function audioStep(){
 }
 
 /* =============================================================
-   INPUT
+   INPUT  (pilot stick: up = nose down, down = climb)
    ============================================================= */
 const stickEl=$('stick'), knob=$('knob');
 let stickId=null;
@@ -807,9 +853,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{ keys[e.code]=false; if(e.code==='KeyB'||e.code==='Space') S.brake=false; keyAxes(); });
 function keyAxes(){
-  const up=keys.ArrowUp||keys.KeyW, dn=keys.ArrowDown||keys.KeyS;
-  // match the stick: in EASY mode "up" climbs; in PILOT mode "up" pushes the nose down
-  const sy=(up?-1:0)+(dn?1:0); IN.kp=OPT.real?sy:-sy;
+  IN.kp=((keys.ArrowDown||keys.KeyS)?1:0)-((keys.ArrowUp||keys.KeyW)?1:0);
   IN.kr=((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0);
   IN.kt=((keys.ShiftLeft||keys.ShiftRight||keys.Equal||keys.KeyE)?1:0)-((keys.ControlLeft||keys.ControlRight||keys.Minus||keys.KeyQ)?1:0);
 }
@@ -822,23 +866,23 @@ function showEv(t,cls,dur){ evMsg={t,cls,until:performance.now()+dur*1000}; }
 function msgPick(){
   const now=performance.now(), sv=stallV(), agl=S.pos[1]-2-Math.max(groundH(S.pos[0],S.pos[2]),0);
   const near=nearAirport(S.pos[0],S.pos[2]);
-  let want=null;
   if(!S.grounded&&!S.crashed){
-    if(S.v<sv*1.06&&S.airT>1.5) return ['⚠️ TOO SLOW! More POWER and nose down','warn','thr'];
+    if(S.v<sv*1.06&&S.airT>1.5) return ['⚠️ TOO SLOW! More POWER','warn','thr'];
     const landing=S.gearT>.9&&near&&near.d<4000;
-    if(agl<150&&S.vs<-7&&!landing) return ['⚠️ PULL UP! The ground is close','warn',null];
+    if(agl<150&&S.vs<-7&&!landing) return ['⚠️ PULL BACK! The ground is close','warn',null];
   }
   if(evMsg&&now<evMsg.until) return [evMsg.t,evMsg.cls,null];
   if(S.crashed) return null;
   if(S.grounded){
-    if(S.landAp) return ['Pull POWER down and hold BRAKE to stop 🛑','tip','brakeB'];
+    if(S.landAp) return OPT.easy?['Slowing down… 🛑','good',null]:['Pull POWER down and hold BRAKE to stop 🛑','tip','brakeB'];
     if(S.v<3&&S.thr<.25) return ['Slide POWER up to roll down the runway ➡️','tip','thr'];
-    if(S.v>=sv*.85) return [OPT.real?'Now pull the stick DOWN (back) to take off! ✈️':'Now push the stick UP to take off! ✈️','tip',null];
+    if(S.v>=stallV()*.85) return ['Now pull the stick DOWN (back) to take off! ✈️','tip',null];
     if(S.thr>.25) return ['Faster… faster… 💨','tip',null];
     return null;
   }
   if(Math.hypot(S.pos[0],S.pos[2])>29000) return ['Turn around! This is the edge of the world 🌊','tip',null];
-  if(near&&near.d<3500&&agl<600&&S.gearT<.5) return ['Landing at '+near.a.n+'? Put the WHEELS down! 🛞','tip','gearB'];
+  if(S.assist) return ['🛬 Landing helper is lining you up — come down slowly','good',null];
+  if(!OPT.easy&&near&&near.d<3500&&agl<600&&S.gearT<.5) return ['Landing at '+near.a.n+'? Put the WHEELS down! 🛞','tip','gearB'];
   if(S.gearT>.5&&S.airT>4&&agl>90&&!(near&&near.d<3500)) return ['Tap WHEELS to tuck them up 🛞','tip','gearB'];
   if(near&&near.d<3500&&S.gearT>.9&&agl<600) return ['Line up with the runway and come down slowly 🛬','tip',null];
   return null;
@@ -856,7 +900,6 @@ function drawCompass(){
     if(lab||n%30===0) cc.fillText(lab||String(n/10),x,H/2); else cc.fillRect(x-.5*d,H*.35,1*d,H*.3); }
   cc.fillStyle='#ffd23f'; cc.beginPath(); cc.moveTo(W/2-6*d,0); cc.lineTo(W/2+6*d,0); cc.lineTo(W/2,7*d); cc.fill();
 }
-/* overview map image */
 const MAPR=32000, MAPN=320; let mapImg=null;
 function buildOverview(){
   const c=document.createElement('canvas'); c.width=c.height=MAPN; const x=c.getContext('2d'), img=x.createImageData(MAPN,MAPN), H=new Float32Array(MAPN*MAPN), st=2*MAPR/MAPN;
@@ -904,7 +947,7 @@ bigMap.addEventListener('pointerdown',e=>{
   e.preventDefault(); const r=bigMap.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*2*MAPR-MAPR, z=(e.clientY-r.top)/r.height*2*MAPR-MAPR;
   let best=null, bd=1e9; for(const a of APS){ const d=Math.hypot(a.x-x,a.z-z); if(d<bd){ bd=d; best=a; } }
   sfx.click();
-  if(bd<2200) startAt(()=>spawnRunway(best),best.x,best.z);
+  if(bd<2200) startApproach(best);
   else { const hd=running?heading():0; startAt(()=>spawnAir(x,z,hd),x,z); }
 });
 
@@ -912,18 +955,17 @@ bigMap.addEventListener('pointerdown',e=>{
    MENUS & GAME FLOW
    ============================================================= */
 function buildMenu(){
+  $('modeOpt').innerHTML='<button class="ch mode'+(OPT.easy?' on':'')+'" type="button" data-v="1">😊 EASY<small>gentle, forgiving landings, landing helper, wheels drop by themselves</small></button>'+
+    '<button class="ch mode'+(!OPT.easy?' on':'')+'" type="button" data-v="0">🧑‍✈️ PILOT<small>real landings — be smooth!</small></button>';
   $('apList').innerHTML=APS.map((a,i)=>'<button class="ch'+(i===OPT.ap?' on':'')+'" type="button" data-i="'+i+'"><span class="emo">'+a.e+'</span>'+a.n+'</button>').join('');
   $('colors').innerHTML=PCOLS.map((c,i)=>'<button class="sw'+(i===OPT.color?' on':'')+'" type="button" data-i="'+i+'" aria-label="'+c.n+'" style="background:rgb('+c.c.map(v=>v*255|0).join(',')+')"></button>').join('');
-  $('stickOpt').innerHTML='<button class="ch'+(!OPT.real?' on':'')+'" type="button" data-v="0">⬆️ EASY: push UP to climb</button><button class="ch'+(OPT.real?' on':'')+'" type="button" data-v="1">🧑‍✈️ PILOT: pull DOWN to climb</button>';
-  $('helpOpt').innerHTML='<button class="ch'+(OPT.helper?' on':'')+'" type="button" data-v="1">🤝 ON: wings level by themselves</button><button class="ch'+(!OPT.helper?' on':'')+'" type="button" data-v="0">OFF</button>';
+  $('modeOpt').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{ OPT.easy=b.dataset.v==='1'; saveOpt(); sfx.click(); buildMenu(); });
   $('apList').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{ OPT.ap=+b.dataset.i; sfx.click(); buildMenu(); });
   $('colors').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{ OPT.color=+b.dataset.i; sfx.click(); buildMenu(); });
-  $('stickOpt').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{ OPT.real=b.dataset.v==='1'; keyAxes(); sfx.click(); buildMenu(); });
-  $('helpOpt').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{ OPT.helper=b.dataset.v==='1'; sfx.click(); buildMenu(); });
-  $('slU').textContent=OPT.real?'⬇':'⬆'; $('slD').textContent=OPT.real?'⬆':'⬇';
-  $('startBtn').textContent=running?'START OVER AT '+APS[OPT.ap].n.toUpperCase()+' 🛫':"LET'S FLY! ✈️";
+  $('modeTag').textContent=OPT.easy?'😊 EASY':'🧑‍✈️ PILOT'; $('modeTag').style.color=OPT.easy?'#5ff2a0':'#ffd23f';
   let rb=$('resumeBtn');
-  if(running&&!rb){ rb=document.createElement('button'); rb.id='resumeBtn'; rb.className='go blue'; rb.type='button'; rb.textContent='KEEP FLYING ▶️'; $('startBtn').before(rb); rb.onclick=()=>{ saveOpt(); buildPlane(PCOLS[OPT.color].c); $('title').classList.add('hidden'); paused=false; }; }
+  if(running&&!rb){ rb=document.createElement('button'); rb.id='resumeBtn'; rb.className='go grey'; rb.type='button'; rb.textContent='KEEP FLYING ▶️'; $('startBtn').parentNode.before(rb);
+    rb.onclick=()=>{ saveOpt(); if(builtColor!==OPT.color){ buildPlane(PCOLS[OPT.color].c); builtColor=OPT.color; } $('title').classList.add('hidden'); paused=false; }; }
 }
 let builtColor=-1;
 function startAt(spawn,x,z){
@@ -934,13 +976,16 @@ function startAt(spawn,x,z){
     if(!mapImg) buildOverview();
     let guard=0; while(updateChunks(x,z,40)>0&&guard++<40){ }
     spawn(); $('loading').classList.add('hidden'); $('title').classList.add('hidden'); $('mapOv').classList.add('hidden'); $('crash').classList.add('hidden');
+    $('modeTag').textContent=OPT.easy?'😊 EASY':'🧑‍✈️ PILOT'; $('modeTag').style.color=OPT.easy?'#5ff2a0':'#ffd23f';
     $('hud').classList.remove('hidden'); running=true; paused=false;
   },30);
 }
+function startApproach(a){ const p=approachPlan(a); startAt(()=>spawnApproach(a),p.x,p.z); }
 $('startBtn').onclick=()=>{ const a=APS[OPT.ap]; startAt(()=>spawnRunway(a),a.x,a.z); };
+$('landBtn').onclick=()=>startApproach(APS[OPT.ap]);
 $('menuBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); paused=true; buildMenu(); $('title').classList.remove('hidden'); });
-$('againBtn').onclick=()=>{ const a=S.lastAp; startAt(()=>spawnRunway(a),a.x,a.z); };
-$('skyBtn').onclick=()=>{ const c=S.crashPos||S.pos, hd=heading(); startAt(()=>spawnAir(c[0],c[2],hd),c[0],c[2]); };
+$('againBtn').onclick=()=>startApproach(S.lastAp);
+$('skyBtn').onclick=()=>{ const c=S.crashPos||S.pos; startApproach(nearAirport(c[0],c[2]).a); };
 $('crMap').onclick=()=>{ $('crash').classList.add('hidden'); openMap(); };
 
 /* =============================================================
@@ -967,6 +1012,7 @@ function hud(dt){
   if(m&&m[1]==='warn'&&!S.crashed){ S.beepT-=.08; if(S.beepT<=0){ S.beepT=.5; sfx.beep(); } }
   drawCompass(); drawMini();
 }
+let titleInit=false;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
   if(running){
@@ -976,17 +1022,15 @@ function frame(now){
     camStep(dt); render(); if(!paused) hud(dt); audioStep();
     if(dt>1/32){ slowT+=dt; if(slowT>3&&DPR>.75){ DPR=Math.max(.75,DPR-.25); slowT=0; } } else slowT=Math.max(0,slowT-dt*.5);
   } else {
-    // gentle fly-over behind the title screen
     if(!titleInit){ titleInit=true; buildPlane(PCOLS[OPT.color].c); builtColor=OPT.color; updateChunks(0,0,60); }
     const t=now/1000*.05; cam.pos=[Math.cos(t)*1500,420,Math.sin(t)*1500]; cam.dir=[-cam.pos[0],-300,-cam.pos[2]]; cam.up=[0,1,0];
     updateChunks(cam.pos[0],cam.pos[2],3); S.crashed=true; render(); S.crashed=false;
   }
   requestAnimationFrame(frame);
 }
-let titleInit=false;
 buildMenu();
 requestAnimationFrame(frame);
-window.__SP={S,IN,OPT,spawnRunway,spawnAir,APS,RINGS,step,get running(){return running},get paused(){return paused},chunks,heightAt,groundH,setCam:m=>{camMode=m;}};
+window.__SP={updateChunks,S,IN,OPT,spawnRunway,spawnAir,spawnApproach,approachPlan,APS,RINGS,step,get running(){return running},get paused(){return paused},chunks,heightAt,groundH,setCam:m=>{camMode=m;}};
 })();
 </script>
 </body>
