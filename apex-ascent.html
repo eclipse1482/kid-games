@@ -1823,7 +1823,7 @@ function act(){
   if(S.phase==='prep'){ if(curJob().btn) doJob(); return; }
   if(S.phase==='countdown'){ S.countdown=Math.max(.01,Math.ceil(S.countdown)-1.001); SFX.count(Math.ceil(S.countdown)); return; }
   if(S.phase==='armed'){
-    if(S.t-S.armedAt<.6) return;   /* a leftover countdown tap must not steal the launch */
+    if(S.t-S.armedAt<.6){ SFX.tick(); S.crewWow=.4; return; }   /* a leftover countdown tap must not steal the launch */
     S.phase='flight'; S.sinceStep=0; S.spawnIn=4; doAction(); return; }
   if(cruising()){ S.rollTo+=Math.PI/2; S.crewWow=.8; SFX.rcs();
     puff(-22,-14,8,'rcs'); puff(22,14,8,'rcs'); return; }
