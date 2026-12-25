@@ -8,10 +8,10 @@ Browser games for children aged 3 to 5, played mostly by touch on a tablet. `hub
 
 ### Play
 
-- The child does the main action. The game never plays itself while they watch.
+- The child is in charge. Either they do the action themselves, like strumming a guitar, or they make the calls that decide what happens, like sending ants to work or calling a car into the pits. Cars and ants can move on their own, as long as the child's next choice is never far away.
 - Playing starts within two taps. The start screen is big pictures with good choices already picked, not sliders, settings forms or rules.
-- Every tap answers at once with movement and sound, even a wrong tap.
-- The child can't lose. Mistakes are funny, fixable or get a hint. No game over, lost progress or countdown pressure.
+- Every tap answers at once with movement and sound, even a wrong tap. If the result comes later, like a car reaching the pits, still confirm the tap right away.
+- The child can't lose. Mistakes are funny, fixable or get a hint. No game over, lost progress or countdown pressure. Finishing last in a race is fine. A setback can be big, like running out of gas, if the child can see it coming and the game goes on.
 - Offer free play plus short missions, with one small goal shown at a time.
 - The next step glows, and a "show me" button does it for a stuck child.
 - Wins get a celebration, then one big button to go again.
@@ -19,7 +19,8 @@ Browser games for children aged 3 to 5, played mostly by touch on a tablet. `hub
 
 ### Look
 
-- Bold cartoon art: thick outlines, bright colors, full background scenes. No plain rectangles standing in for cars or people.
+- Pick the view that fits the game. Pit Stop Sprint is seen from above, Ant Hill is a cutaway of the nest, and a flying game can look out from the cockpit. Not every game should be a flat side view.
+- Bold cartoon art: thick outlines, bright colors and a full scene, from any view. No plain rectangles standing in for cars or people.
 - Use big characters with reacting faces where they fit the game, as in Robot Band. Games like Pit Stop Sprint and Ant Hill don't need them.
 - Each game has its own colors, but green always means go, gold means "tap this", and stars are the reward.
 
