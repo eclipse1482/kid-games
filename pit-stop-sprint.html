@@ -179,9 +179,14 @@ const ease=t=>t*t*(3-2*t), TAU=Math.PI*2, INK='#1c1830';
    ============================================================ */
 const V0=285;                          // top speed on fresh tires
 const TIRE_SLOW=.32, EMPTY=.34;        // speed lost on a worn-out set, speed left on an empty tank
+const DRAFT=320, DRAFT_UP=.05;         // how far back a slipstream reaches, and how much speed it gives
+/* No two sets of tires wear alike and no two tanks burn alike, so players who make the same calls
+   still get a different winner each race. The buttons show it happening. Good calls matter more. */
+const TIRE_LUCK=.4, GAS_LUCK=.06, luck=n=>rnd(1-n,1+n);
 const CORNER=.9, ACCEL=230, BRAKE=420;
 const PIT_V=165, T_TIRES=6.5, T_GAS_MIN=.8;
 const CHEER=.16;                       // seconds of work each cheer adds
+const BOX_WAIT=.1;                     // boxes nearer the exit get away first, so their crews start a moment later
 const FAST_STOP=4;                     // a tire stop this quick takes some cheering
 const PIT_ROAD=3, SPARE=.1;            // seconds lost driving through the pit, and laps of gas kept in hand
 const HALF=56, EDGE=36, CAR_L=66, CAR_W=33;
@@ -335,7 +340,7 @@ const curve=(R,s)=>R.k[(mod(s,R.L)/R.L*R.N)|0], line=(R,s)=>R.o[(mod(s,R.L)/R.L*
 let G=null,paused=false;
 function makeCar(i,slot){
   return {style:STYLES[i],paint:save.paint[i],num:i+1,d:-(48+slot*44),o:slot%2?-20:24,v:0,tire:1,gas:1,call:null,mode:'race',sv:null,
-    mine:save.seats.includes(i),skill:1,done:0,t:0,hop:0,yaw:0,wait:0,stops:0,dry:false,side:0};
+    mine:save.seats.includes(i),skill:1,done:0,t:0,hop:0,yaw:0,wait:0,stops:0,dry:false,side:0,wear:luck(TIRE_LUCK),burn:luck(GAS_LUCK)};
 }
 function newRace(ti){
   const T=TRACKS[ti],R=buildTrack(T),n=save.seats.filter(c=>c>=0).length;
@@ -411,6 +416,8 @@ function drive(c,dt){
     const on=G.pads.filter(p=>p.car.mode==='race'); if(on.length) top*=1+clamp((on.reduce((a,p)=>a+p.car.d,0)/on.length-c.d)/9000,-.05,.045);
   }
   const k=curve(R,s); if(Math.abs(k)>.002) top*=CORNER;
+  /* slipstream: a car close behind another is pulled along, so starting in front is no sure win */
+  if(c.mode==='race'&&G.cars.some(o=>{ if(o===c||o.mode!=='race'||o.done) return false; const g=mod(o.d-c.d,R.L); return g>4&&g<DRAFT; })) top*=1+DRAFT_UP;
   if(c.gas<=0) top*=EMPTY;
   if(c.done) top*=.7;
 
@@ -442,7 +449,7 @@ function drive(c,dt){
   /* the inside of a turn really is a little shorter */
   const go=c.v*dt/(1-.4*clamp(c.o,-EDGE,EDGE)*k),from=c.d; c.d+=go;
   if(!c.done){
-    c.tire=Math.max(0,c.tire-go/(R.L*G.T.tires)); c.gas=Math.max(0,c.gas-go/(R.L*G.T.tank));
+    c.tire=Math.max(0,c.tire-go/(R.L*G.T.tires)*c.wear); c.gas=Math.max(0,c.gas-go/(R.L*G.T.tank)*c.burn);
     if(c.gas<=0&&!c.dry){ c.dry=true; if(c.mine){ sfx.empty(); pop('dry',c); } }
     if(c.mine){ const w=!!advise(c); if(w&&!c.warned) sfx.low(); c.warned=w; }
   }
@@ -509,7 +516,7 @@ function rivalCall(c){ if(canPitNow(c)) c.call=c.gas<=0?'both':chief(c,c.slip); 
 function arrive(c){
   const w=c.call||'both',gasT=T_GAS_MIN+(1-c.gas)*G.T.fill;
   c.mode='box'; c.v=0; c.side=0; c.o=BOX_O; c.yaw=0; c.t=0;
-  c.sv={what:w,tires:w==='gas'?0:T_TIRES,gas:w==='tires'?0:gasT,t:0,boost:0,cheer:0,g0:c.gas,t0:c.tire,tick:0,real:0}; if(c.mine){ G.show=c; sfx.brake(); }
+  c.sv={what:w,tires:w==='gas'?0:T_TIRES,gas:w==='tires'?0:gasT,t:-BOX_WAIT*(c.num-1),boost:0,cheer:0,g0:c.gas,t0:c.tire,tick:0,real:0}; if(c.mine){ G.show=c; sfx.brake(); }
 }
 /* both jobs run at once */
 function service(c,dt){
@@ -518,7 +525,7 @@ function service(c,dt){
   if(c.mine){ const n=Math.floor(pt*4); if(S.tires&&n>S.tick){ S.tick=n; sfx.on(n); } if(S.gas&&pg<1&&Math.floor(S.t*3)>Math.floor((S.t-dt-add)*3)) sfx.glug(pg); }
   if(S.gas) c.gas=lerp(S.g0,1,pg);
   if(S.t<Math.max(S.tires,S.gas)) return;
-  if(S.tires) c.tire=1; if(S.gas){ c.gas=1; c.dry=false; }
+  if(S.tires){ c.tire=1; c.wear=luck(TIRE_LUCK); } if(S.gas){ c.gas=1; c.dry=false; c.burn=luck(GAS_LUCK); }
   c.mode='lane'; c.served=true; c.call=null; c.stops++; c.sv=null;
   if(c.mine){ G.pits++; const t=S.real,rec=save.quick>0&&t<save.quick&&S.tires; if(S.tires&&(!save.quick||t<save.quick)){ save.quick=Math.round(t*10)/10; store(); }
     pop(S.tires&&t<FAST_STOP?'fast':'stop',c,t.toFixed(1),rec); sfx.vroom(); sfx.cheer(); progress(S.what); if(S.tires&&t<FAST_STOP) progress('fast'); }
