@@ -504,7 +504,7 @@ const norm=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2
 const S={pos:[0,0,0],F:[0,0,1],U:[0,1,0],R:[-1,0,0],v:0,sink:0,vs:0,thr:0,gear:true,gearT:1,flaps:false,brake:false,grounded:true,gh:0,th:0,
   crashed:false,crashT:0,crashPos:null,airT:0,groundT:0,tdVs:0,landAp:null,lastAp:APS[0],prop:0,beepT:0,assist:false};
 const IN={sx:0,sy:0,kp:0,kr:0,kt:0};
-let OPT={color:0,easy:true,ap:0,helper:true};
+let OPT={color:0,easy:true,ap:0};
 try{ const o=JSON.parse(localStorage.getItem('sky-pilot-opt')||'{}'); if(o.color!=null) OPT.color=o.color; if(o.ap!=null) OPT.ap=o.ap; if(o.easy!=null) OPT.easy=o.easy; }catch(e){}
 let STARS=0; try{ STARS=+localStorage.getItem('sky-pilot-stars')||0; }catch(e){}
 function saveOpt(){ try{ localStorage.setItem('sky-pilot-opt',JSON.stringify({color:OPT.color,ap:OPT.ap,easy:OPT.easy})); localStorage.setItem('sky-pilot-stars',STARS); }catch(e){} }
@@ -555,6 +555,14 @@ const pitchA=()=>Math.asin(clamp(S.F[1],-1,1));
 /* pilot stick: push forward (up on screen) = nose down, pull back (down on screen) = climb */
 function controls(){ return [clamp(IN.sy+IN.kp,-1,1),clamp(IN.sx+IN.kr,-1,1)]; }
 function yawBy(a){ const c=Math.cos(a), s=Math.sin(a), ry=v=>[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c]; S.F=ry(S.F); S.U=ry(S.U); orient(); }
+/* stalled: turn the nose toward the ground, whichever way up the plane is */
+function noseDrop(a){
+  let k=[S.F[2],0,-S.F[0]]; const h=Math.hypot(k[0],k[2]);
+  if(h<.02){ if(S.F[1]<0) return; k=[-S.R[0],-S.R[1],-S.R[2]]; } else k=[k[0]/h,0,k[2]/h];
+  a=Math.min(a,Math.acos(clamp(-S.F[1],-1,1)));
+  const c=Math.cos(a), s=Math.sin(a), rot=v=>{ const x=cross(k,v), d=(k[0]*v[0]+k[1]*v[1]+k[2]*v[2])*(1-c); return [v[0]*c+x[0]*s+k[0]*d,v[1]*c+x[1]*s+k[1]*d,v[2]*c+x[2]*s+k[2]*d]; };
+  S.F=rot(S.F); S.U=rot(S.U); orient();
+}
 /* EASY landing helper: when lined up near a runway, gently steer onto the centerline */
 function landingAssist(dt){
   S.assist=false; S.glideAdj=0;
@@ -604,25 +612,26 @@ function step(dt){
   S.airT+=dt;
   const eff=clamp(S.v/38,.25,1.15), pa=pitchA();
   let pr=pin*.9*eff*(OPT.easy?.75:1), rr;
-  // helper: the stick asks for a bank angle instead of rolling over; wings level when you let go
-  const full=Math.atan2(-S.R[1],S.U[1]), maxBank=OPT.easy?.7:.95;
-  if(OPT.helper){
-    rr=clamp((rin*maxBank-full)*2.2,-1.6,1.6)*Math.max(eff,.5);
-    if(Math.abs(pin)<.12) pr+=-pa*(OPT.easy?.6:.25);
+  if(OPT.easy){
+    // EASY: the stick asks for a bank angle instead of rolling over; wings and nose level when you let go
+    const full=Math.atan2(-S.R[1],S.U[1]);
+    rr=clamp((rin*.7-full)*2.2,-1.6,1.6)*Math.max(eff,.5);
+    if(Math.abs(pin)<.12) pr+=-pa*.6;
     const aglN=S.pos[1]-2-Math.max(groundH(S.pos[0],S.pos[2]),0);
-    const up=OPT.easy?.45:.7, dn=OPT.easy?(aglN<250?-.12:-.35):-.6;
-    // EASY ground safety: close to the ground and dropping fast? gently lift the nose
-    if(OPT.easy&&aglN<200&&S.vs<-4.5) pr+=clamp((-4.5-S.vs)*.12,0,.9)*(1-aglN/200);
+    const up=.45, dn=aglN<250?-.12:-.35;
+    // ground safety: close to the ground and dropping fast? gently lift the nose
+    if(aglN<200&&S.vs<-4.5) pr+=clamp((-4.5-S.vs)*.12,0,.9)*(1-aglN/200);
     if(pa>up&&pr>0) pr*=Math.max(0,(up+.25-pa)/.25); if(pa<dn&&pr<0) pr*=Math.max(0,(pa-dn+.25)/.25);
-  } else rr=rin*1.75*eff;
+  } else rr=rin*1.75*eff;   // PILOT: full control, the stick rolls and pitches with no limits
   const L=clamp((S.v-sv*.72)/(sv*.28),0,1);
-  if(L<1) pr-=(1-L)*(OPT.easy?.3:.75);
+  if(L<1&&OPT.easy) pr-=(1-L)*.3;
   let a=pr*dt, c=Math.cos(a), s=Math.sin(a);
   const F1=[S.F[0]*c+S.U[0]*s,S.F[1]*c+S.U[1]*s,S.F[2]*c+S.U[2]*s], U1=[S.U[0]*c-S.F[0]*s,S.U[1]*c-S.F[1]*s,S.U[2]*c-S.F[2]*s];
   S.F=F1; S.U=U1;
   a=rr*dt; c=Math.cos(a); s=Math.sin(a);
   const R2=[S.R[0]*c-S.U[0]*s,S.R[1]*c-S.U[1]*s,S.R[2]*c-S.U[2]*s], U2=[S.U[0]*c+S.R[0]*s,S.U[1]*c+S.R[1]*s,S.U[2]*c+S.R[2]*s];
   S.R=R2; S.U=U2; orient();
+  if(L<1&&!OPT.easy) noseDrop((1-L)*.75*dt);
   const bank=bankA();
   yawBy(-g*Math.tan(clamp(bank,-1.2,1.2))/Math.max(S.v,25)*L*Math.max(S.U[1],0)*dt);
   landingAssist(dt);
@@ -646,7 +655,7 @@ function touchdown(gh){
   let ap=runwayAt(S.pos[0],S.pos[2],E?45:2);
   if(!ap&&E&&gh>0) ap=airportZoneAt(S.pos[0],S.pos[2],0);
   if(gh<0&&!ap) return crash('water');
-  const okGear=S.gearT>(E?.3:.95), okVs=S.vs>(E?-13:-6.5), okBank=Math.abs(b)<(E?.8:.4), okPitch=p2>(E?-.4:-.14)&&p2<(E?.6:.38), okSpd=S.v<(E?95:62);
+  const okGear=S.gearT>(E?.3:.95), okVs=S.vs>(E?-13:-6.5), okBank=S.U[1]>0&&Math.abs(b)<(E?.8:.4), okPitch=p2>(E?-.4:-.14)&&p2<(E?.6:.38), okSpd=S.v<(E?95:62);
   if(ap&&okGear&&okVs&&okBank&&okPitch&&okSpd){
     S.grounded=true; S.pos[1]=gh+2; S.gh=heading(); S.th=0; S.tdVs=S.vs; S.landAp=ap; S.sink=0; setGroundOrient();
     sfx.chirp(); dust(4); showEv(E?'Touchdown! 🎉 Slowing down…':(S.thr>.5?'Landed! Now pull POWER down and BRAKE 🛑':'Touchdown! 🎉 Hold BRAKE 🛑'),'good',3); return; }
@@ -711,19 +720,31 @@ const pVAO=instVAO(puffM,new Float32Array(4*400),true);
 /* =============================================================
    CAMERA & RENDER
    ============================================================= */
-const cam={pos:[0,10,0],dir:[0,0,1],up:[0,1,0],orb:0};
+const cam={pos:[0,10,0],dir:[0,0,1],up:[0,1,0],orb:0,sky:[0,1,0]};
 let snapCam=true;
+/* PILOT camera: goes over the top with the plane in a loop, but keeps the ground below in a roll so you see the plane spin */
+function loopUp(dt){
+  const F=S.F, dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], flat=v=>{ const d=dot(v,F); return [v[0]-F[0]*d,v[1]-F[1]*d,v[2]-F[2]*d]; };
+  const sky=flat([0,1,0]), lv=Math.hypot(sky[0],sky[1],sky[2]);
+  if(snapCam) cam.sky=[0,1,0];
+  let u=norm(flat(cam.sky));
+  // turn back toward the sky; while pulling through a loop upside down, wait
+  const ang=Math.atan2(dot(cross(u,sky),F),dot(u,sky)), pull=u[1]<0?1-Math.min(1,Math.abs(controls()[0])*2):1;
+  const a=clamp(ang*(1-Math.exp(-dt*3*lv*pull)),-2*dt,2*dt), c=Math.cos(a), s=Math.sin(a), x=cross(F,u);
+  return cam.sky=[u[0]*c+x[0]*s,u[1]*c+x[1]*s,u[2]*c+x[2]*s];
+}
 function camStep(dt){
   if(S.crashed){ cam.orb+=dt*.3; const c=S.crashPos; cam.pos=[c[0]+Math.cos(cam.orb)*70,c[1]+30,c[2]+Math.sin(cam.orb)*70]; cam.dir=[c[0]-cam.pos[0],c[1]-cam.pos[1],c[2]-cam.pos[2]]; cam.up=[0,1,0]; return; }
   if(camMode===2){ cam.pos=[S.pos[0]+S.U[0]*1.5+S.F[0]*1.5,S.pos[1]+S.U[1]*1.5+S.F[1]*1.5,S.pos[2]+S.U[2]*1.5+S.F[2]*1.5]; cam.dir=S.F.slice(); cam.up=S.U.slice(); return; }
-  const dist=camMode?80:30, hg=camMode?20:8, f=norm([S.F[0],S.F[1]*.5,S.F[2]]);
-  const want=[S.pos[0]-f[0]*dist,S.pos[1]-f[1]*dist+hg,S.pos[2]-f[2]*dist];
+  const up=OPT.easy?(cam.sky=[0,1,0]):loopUp(dt);
+  const dist=camMode?80:30, hg=camMode?20:8, f=OPT.easy?norm([S.F[0],S.F[1]*.5,S.F[2]]):S.F;
+  const want=[0,1,2].map(i=>S.pos[i]-f[i]*dist+up[i]*hg);
   const k=snapCam?1:1-Math.exp(-dt*5); snapCam=false;
   for(let i=0;i<3;i++) cam.pos[i]+= (want[i]-cam.pos[i])*k;
   const gy=Math.max(heightAt(cam.pos[0],cam.pos[2]),0)+3; if(cam.pos[1]<gy) cam.pos[1]=gy;
-  const t=[S.pos[0]+S.F[0]*10,S.pos[1]+S.F[1]*10+2,S.pos[2]+S.F[2]*10];
+  const t=[0,1,2].map(i=>S.pos[i]+S.F[i]*10+up[i]*2);
   cam.dir=[t[0]-cam.pos[0],t[1]-cam.pos[1],t[2]-cam.pos[2]];
-  cam.up=norm([S.U[0]*.25,.75+S.U[1]*.25,S.U[2]*.25]);
+  cam.up=norm([0,1,2].map(i=>up[i]*.75+S.U[i]*.25));
 }
 let DPR=Math.min(1.5,window.devicePixelRatio||1);
 function resize(){ const w=Math.round(innerWidth*DPR), h=Math.round(innerHeight*DPR); if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; } gl.viewport(0,0,w,h); }
@@ -868,8 +889,8 @@ function msgPick(){
   const near=nearAirport(S.pos[0],S.pos[2]);
   if(!S.grounded&&!S.crashed){
     if(S.v<sv*1.06&&S.airT>1.5) return ['⚠️ TOO SLOW! More POWER','warn','thr'];
-    const landing=S.gearT>.9&&near&&near.d<4000;
-    if(agl<150&&S.vs<-7&&!landing) return ['⚠️ PULL BACK! The ground is close','warn',null];
+    const landing=S.gearT>.9&&near&&near.d<4000&&S.U[1]>.5;
+    if(agl<Math.max(150,-S.vs*4)&&S.vs<-7&&!landing) return [S.U[1]<0?'⚠️ ROLL OVER! The ground is close':'⚠️ PULL BACK! The ground is close','warn',null];
   }
   if(evMsg&&now<evMsg.until) return [evMsg.t,evMsg.cls,null];
   if(S.crashed) return null;
@@ -882,7 +903,7 @@ function msgPick(){
   }
   if(Math.hypot(S.pos[0],S.pos[2])>29000) return ['Turn around! This is the edge of the world 🌊','tip',null];
   if(S.assist) return ['🛬 Landing helper is lining you up — come down slowly','good',null];
-  if(!OPT.easy&&near&&near.d<3500&&agl<600&&S.gearT<.5) return ['Landing at '+near.a.n+'? Put the WHEELS down! 🛞','tip','gearB'];
+  if(!OPT.easy&&near&&near.d<3500&&agl<600&&S.gearT<.5&&S.U[1]>.5) return ['Landing at '+near.a.n+'? Put the WHEELS down! 🛞','tip','gearB'];
   if(S.gearT>.5&&S.airT>4&&agl>90&&!(near&&near.d<3500)) return ['Tap WHEELS to tuck them up 🛞','tip','gearB'];
   if(near&&near.d<3500&&S.gearT>.9&&agl<600) return ['Line up with the runway and come down slowly 🛬','tip',null];
   return null;
@@ -956,7 +977,7 @@ bigMap.addEventListener('pointerdown',e=>{
    ============================================================= */
 function buildMenu(){
   $('modeOpt').innerHTML='<button class="ch mode'+(OPT.easy?' on':'')+'" type="button" data-v="1">😊 EASY<small>gentle, forgiving landings, landing helper, wheels drop by themselves</small></button>'+
-    '<button class="ch mode'+(!OPT.easy?' on':'')+'" type="button" data-v="0">🧑‍✈️ PILOT<small>real landings — be smooth!</small></button>';
+    '<button class="ch mode'+(!OPT.easy?' on':'')+'" type="button" data-v="0">🧑‍✈️ PILOT<small>full control: barrel rolls, loops, real landings</small></button>';
   $('apList').innerHTML=APS.map((a,i)=>'<button class="ch'+(i===OPT.ap?' on':'')+'" type="button" data-i="'+i+'"><span class="emo">'+a.e+'</span>'+a.n+'</button>').join('');
   $('colors').innerHTML=PCOLS.map((c,i)=>'<button class="sw'+(i===OPT.color?' on':'')+'" type="button" data-i="'+i+'" aria-label="'+c.n+'" style="background:rgb('+c.c.map(v=>v*255|0).join(',')+')"></button>').join('');
   $('modeOpt').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{ OPT.easy=b.dataset.v==='1'; saveOpt(); sfx.click(); buildMenu(); });
