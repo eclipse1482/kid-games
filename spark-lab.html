@@ -99,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;borde
 <main id="app">
   <header id="hud">
     <button class="hb" id="homeBtn" type="button" aria-label="Menu">🏠</button>
-    <div class="brand">⚡ SPARK LAB <small>v6</small></div>
+    <div class="brand">⚡ SPARK LAB <small>v7</small></div>
     <div id="title">PLAY LAB</div>
     <button class="hb" id="hintBtn" type="button" aria-label="Hint">💡</button>
     <button class="hb" id="sunBtn" type="button" aria-label="Day or night">☀️</button>
@@ -119,11 +119,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;borde
 <div class="overlay" id="menu">
   <div class="card">
     <h1>⚡ SPARK LAB</h1>
-    <div class="sub">Build circuits and watch the electricity flow!</div>
+    <div class="sub">Build circuits and watch the current flow!</div>
     <button class="big blue" id="labBtn" type="button">🧪 PLAY LAB — build anything!</button>
     <div class="sec">⭐ MISSIONS</div>
     <div id="missions"></div>
-    <div class="ver">Version 6 · tap a part, then tap the board · drag parts back to the tray to remove them</div>
+    <div class="ver">Version 7 · tap a part, then tap the board · drag parts back to the tray to remove them</div>
   </div>
 </div>
 
@@ -201,41 +201,41 @@ function mkPart(t,e,dir,sw){ return {id:pid++,t,e,dir:dir||1,sw:!!sw,ph:Math.ran
 const P=(t,k,x,y,dir,sw)=>({t,e:k+x+','+y,dir:dir||1,sw:!!sw});
 const W=(k,x,y)=>P('wire',k,x,y);
 const MISSIONS=[
-  {name:'Light It Up!',icon:'bulb',goal:'Draw wires to finish the circle!',
+  {name:'Light It Up!',icon:'bulb',goal:'Draw wires to complete the circuit!',
    pre:[P('battery','v',2,1),W('v',2,2),P('bulb','v',4,1),W('v',4,2),W('h',2,1),W('h',3,1)],
    sol:[W('h',2,3),W('h',3,3)],targets:[{t:'bulb',l:'LIGHT'}],
-   fact:'💡 Electricity needs a complete circle to flow. That circle is called a <b>CIRCUIT</b>!'},
+   fact:'💡 Current only flows around a complete loop. That loop is called a <b>CIRCUIT</b>!'},
   {name:'Fan Power',icon:'fan',goal:'Connect the battery to the fan!',
    pre:[P('battery','v',2,1),P('fan','v',4,1)],
    sol:[W('v',2,2),W('v',4,2),W('h',2,1),W('h',3,1),W('h',2,3),W('h',3,3)],targets:[{t:'fan',l:'FAN'}],
-   fact:'🌀 A motor inside the fan turns electricity into <b>spinning</b>!'},
-  {name:'Light Switch',icon:'switch',goal:'Put a switch in the gap, then tap it ON!',
+   fact:'🌀 The <b>MOTOR</b> inside the fan converts electrical energy into motion!'},
+  {name:'Light Switch',icon:'switch',goal:'Put a switch in the gap, then close it!',
    pre:[P('battery','v',2,1),W('v',2,2),P('bulb','v',4,1),W('v',4,2),W('h',2,1),W('h',3,1),W('h',2,3)],
    sol:[P('switch','h',3,3,1,true)],targets:[{t:'bulb',l:'LIGHT'},{t:'switch',l:'SWITCH',icon:'switch'}],
-   fact:'🔘 A switch opens and closes the circle. <b>OFF</b> makes a gap, so the electricity stops!'},
+   fact:'🔘 ON closes the circuit. OFF makes an <b>OPEN CIRCUIT</b>, so the current stops!'},
   {name:'Two Lights',icon:'bulb2',goal:'Make TWO lights glow at the same time!',
    pre:[P('battery','v',1,1),W('v',1,2)],
    sol:[W('h',1,1),P('bulb','h',2,1),W('h',3,1),P('bulb','h',4,1),W('v',5,1),W('v',5,2),W('h',1,3),W('h',2,3),W('h',3,3),W('h',4,3)],
    targets:[{t:'bulb',n:2,l:'2 LIGHTS'}],
-   fact:'💡💡 Lights in a row <b>share</b> the electricity, so each one glows a little dimmer.'},
-  {name:'Sun Power',icon:'solar',goal:'No batteries! Use the sun to light the bulb.',noBattery:true,day:true,
+   fact:'💡💡 Lights in a row are in <b>SERIES</b>. They share the voltage, so each one is dimmer.'},
+  {name:'Solar Power',icon:'solar',goal:'No batteries! Light the bulb with solar power.',noBattery:true,day:true,
    pre:[P('solar','v',2,1),W('v',2,2),P('bulb','v',4,1),W('v',4,2),W('h',2,1),W('h',3,1)],
-   sol:[W('h',2,3),W('h',3,3)],targets:[{t:'solarbulb',l:'SUN LIGHT',icon:'solar'}],
-   fact:'☀️ Solar panels turn <b>sunshine</b> into electricity! Tap the 🌙 button. What happens?'},
-  {name:'Super Bright',icon:'super',goal:'Fill the gap. Can you make the light SUPER bright?',
+   sol:[W('h',2,3),W('h',3,3)],targets:[{t:'solarbulb',l:'SOLAR LIGHT',icon:'solar'}],
+   fact:'☀️ A <b>SOLAR PANEL</b> converts sunlight into electrical energy! Tap the ☀️ button. What happens?'},
+  {name:'Double Voltage',icon:'super',goal:'Fill the gap. Can you double the voltage?',
    pre:[P('battery','v',2,1),P('bulb','v',4,1),W('v',4,2),W('h',2,1),W('h',3,1),W('h',2,3),W('h',3,3)],
-   sol:[P('battery','v',2,2)],targets:[{t:'bulb',l:'LIGHT'},{t:'super',l:'SUPER BRIGHT',icon:'super'}],
-   fact:'🔋🔋 Two batteries push the electricity <b>twice as hard</b>. Super bright!'},
-  {name:'One-Way Light',icon:'led',goal:'Put an LED in the gap and make it glow!',
+   sol:[P('battery','v',2,2)],targets:[{t:'bulb',l:'LIGHT'},{t:'super',l:'2× VOLTAGE',icon:'super'}],
+   fact:'🔋🔋 Two batteries in series double the <b>VOLTAGE</b>. More current flows, so the bulb is brighter!'},
+  {name:'Light the LED',icon:'led',goal:'Put an LED in the gap and make it glow!',
    pre:[P('battery','v',2,1),W('v',2,2),W('v',4,2),W('h',2,1),W('h',3,1),W('h',2,3),W('h',3,3)],
    sol:[P('led','v',4,1)],targets:[{t:'led',l:'LED'}],
-   fact:'🔴 An LED only lets electricity go <b>ONE way</b>. Tap it to flip it around and see!'},
+   fact:'🔴 An LED is a <b>DIODE</b>. Current flows through it in only one direction. Tap it to flip it!'},
   {name:'Robot Party',icon:'robot',goal:'Power a light, a fan, a buzzer AND a robot!',
    pre:[P('battery','v',1,1),W('v',1,2)],
    sol:[W('h',1,1),W('h',2,1),W('h',3,1),W('h',4,1),W('h',1,3),W('h',2,3),W('h',3,3),W('h',4,3),
         P('bulb','v',2,1),W('v',2,2),P('fan','v',3,1),W('v',3,2),P('buzzer','v',4,1),W('v',4,2),P('robot','v',5,1),W('v',5,2)],
    targets:[{t:'bulb',l:'LIGHT'},{t:'fan',l:'FAN'},{t:'buzzer',l:'BUZZER'},{t:'robot',l:'ROBOT'}],
-   fact:'🎉 One battery can power lots of things when each one gets <b>its own path</b>!'}
+   fact:'🎉 Give each load its own path to make a <b>PARALLEL CIRCUIT</b>. Each one gets full voltage!'}
 ];
 
 /* ---------- STATE & SAVE ---------- */
@@ -340,14 +340,14 @@ function solve(){
   if(onCount>lastOnCount) sfx.on();
   lastOnCount=onCount;
   let tip='', warn=false;
-  if(shorts.size){ const s=[...shorts][0]; tip='⚠️ Short circuit! The '+(s.t==='solar'?'solar panel':'battery')+'\'s power is skipping around with nothing to power. Take out a wire!'; warn=true; }
-  else if(parts.some(p=>p.t==='battery'&&p.rev)){ tip='🔋 Batteries must point the same way. Tap a battery to flip it!'; }
-  else if(parts.some(p=>p.t==='led'&&!p.on&&V&&reverseLED(p,V))){ tip='🔴 LEDs only work one way. Tap the LED to flip it!'; }
-  else if(!sun&&parts.some(p=>p.t==='solar')&&!parts.some(p=>p.t==='battery')){ tip='🌙 Solar panels need sunshine! Tap the ☀️ button.'; }
-  else if(!sun&&parts.some(p=>p.t==='solar'&&p.pass)){ tip='🌙 The solar panel is sleeping, but the battery\'s power can still go through it!'; }
+  if(shorts.size){ const s=[...shorts][0]; tip='⚠️ Short circuit! Current from the '+(s.t==='solar'?'solar panel':'battery')+' has a path with no load. Take out a wire!'; warn=true; }
+  else if(parts.some(p=>p.t==='battery'&&p.rev)){ tip='🔋 Check the polarity! Tap a battery to flip its + and −.'; }
+  else if(parts.some(p=>p.t==='led'&&!p.on&&V&&reverseLED(p,V))){ tip='🔴 The LED\'s polarity is backwards. Tap the LED to flip it!'; }
+  else if(!sun&&parts.some(p=>p.t==='solar')&&!parts.some(p=>p.t==='battery')){ tip='🌙 Solar panels need sunlight! Tap the 🌙 button.'; }
+  else if(!sun&&parts.some(p=>p.t==='solar'&&p.pass)){ tip='🌙 No sunlight, so the panel makes no power. Battery current can still flow through it!'; }
   else { const sw=parts.filter(p=>p.t==='switch'&&!p.sw);
-    for(const s of sw){ const {res:r2}=solveCore(parts,new Set([s])); if(parts.some(p=>LOADS.has(p.t)&&!p.on&&loadOn(p,r2.get(p)).on)){ tip='👆 The switch is OFF. Tap the switch to turn it ON!'; break; } } }
-  if(!tip&&MODE==='mission'&&MI===5&&parts.some(p=>p.t==='bulb'&&p.on)&&!parts.some(p=>p.t==='bulb'&&p.lvl>=1.3)) tip='✨ It works! Can you make it SUPER bright? Try another battery!';
+    for(const s of sw){ const {res:r2}=solveCore(parts,new Set([s])); if(parts.some(p=>LOADS.has(p.t)&&!p.on&&loadOn(p,r2.get(p)).on)){ tip='👆 The switch is open. Tap it to close the circuit!'; break; } } }
+  if(!tip&&MODE==='mission'&&MI===5&&parts.some(p=>p.t==='bulb'&&p.on)&&!parts.some(p=>p.t==='bulb'&&p.lvl>=1.3)) tip='✨ It works! Now double the voltage. Try another battery!';
   if(tip!==tipSig){ const was=tipSig; tipSig=tip; if(tip){ showTip(tip,warn); if(warn) sfx.warn(); } else if(was){ $('tip').className=''; } }
   if(MODE==='mission') checkGoals();
   if(MODE==='lab') saveLab();
@@ -537,9 +537,9 @@ function drawIconTwo(c,w,h,lit){ const s=w*.55; for(const k of[-.24,.24]){ const
 
 /* ---------- TRAY ---------- */
 const GROUPS=[
-  {k:'power',n:'⚡ POWER',t:['battery','solar']},
+  {k:'power',n:'⚡ POWER SOURCES',t:['battery','solar']},
   {k:'link', n:'🔗 CONNECT',t:['wire','switch']},
-  {k:'use',  n:'💡 THINGS THAT USE POWER',t:['bulb','led','fan','motor','buzzer','robot']}];
+  {k:'use',  n:'💡 LOADS (USE POWER)',t:['bulb','led','fan','motor','buzzer','robot']}];
 let SELT=null;
 const partsEl=$('parts'), trayEl=$('tray'), ghost=$('ghost'), gctx=ghost.getContext('2d');
 function syncSel(){ partsEl.querySelectorAll('.tile').forEach(x=>x.classList.toggle('sel',x.dataset.t===SELT)); }
@@ -641,7 +641,7 @@ function endBoard(e){
     if(!B.moved){ tapPart(B.part); return; }
     const D=DRAG; DRAG=null; ghost.style.display='none';
     const toTray=overTray(e.clientX,e.clientY); endTrayDrop();
-    if(toTray){ sfx.pop(); showTip('👋 Bye bye, '+NAMES[B.part.t].toLowerCase()+'!'); solve(); }
+    if(toTray){ sfx.pop(); showTip('🗑️ '+NAMES[B.part.t]+' removed!'); solve(); }
     else if(D&&D.target){ placePart(B.part.t,D.target.key,B.part.dir,B.part.sw,B.part); }
     else { B.part.e=B.from; parts.push(B.part); B.part.pop=1; sfx.nope(); solve(); }
   }
@@ -761,7 +761,7 @@ onTap($('homeBtn'),()=>{ saveLab(); showMenu(); });
 onTap($('nextBtn'),()=>startMission(MI+1));
 onTap($('keepBtn'),()=>$('done').classList.add('hidden'));
 onTap($('menuBtn'),showMenu);
-onTap($('sunBtn'),()=>{ sun=!sun; syncSun(); (sun?sfx.on:sfx.flip)(); showTip(sun?'☀️ Good morning! The sun is shining.':'🌙 Night time! Lights look extra bright in the dark.'); tipSig='__'; solve(); });
+onTap($('sunBtn'),()=>{ sun=!sun; syncSun(); (sun?sfx.on:sfx.flip)(); showTip(sun?'☀️ Daytime! Solar panels can make power.':'🌙 Night time! No sunlight for solar panels.'); tipSig='__'; solve(); });
 onTap($('muteBtn'),()=>{ muted=!muted; $('muteBtn').textContent=muted?'🔇':'🔊'; });
 onTap($('hintBtn'),()=>{ hintT=4; sfx.snap(); showTip('💡 Put parts where the see-through ones are!'); });
 onTap($('eraseBtn'),()=>{ clearSel(); eraser=!eraser; $('eraseBtn').classList.toggle('on',eraser); if(eraser) showTip('🧽 Tap or rub parts and wires to erase them. Tap ERASE again to stop.'); });
