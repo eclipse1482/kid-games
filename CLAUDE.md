@@ -16,6 +16,7 @@ Browser games for children aged 3 to 5, played mostly by touch on a tablet. `hub
 - The next step glows, and a "show me" button does it for a stuck child.
 - Wins get a celebration, then one big button to go again.
 - Teach one true thing, named in one short sentence.
+- In STEM games, use the real engineering word, such as circuit, voltage, thrust or torque, not a childish stand-in. Kids are smart and can learn it. Show what the word means with a picture or something moving on screen.
 
 ### Look
 
