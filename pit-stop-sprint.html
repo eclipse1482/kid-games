@@ -34,7 +34,7 @@ canvas{display:block}
 #runBtn.go{background:var(--go)}
 #runBtn.stop{background:#ff7b6b}
 .glow{animation:glow .8s ease-in-out infinite alternate}
-@keyframes glow{from{outline:0 solid #ffc92800;filter:brightness(1)}to{outline:14px solid var(--gold);filter:brightness(1.1)}}
+@keyframes glow{from{outline:0 solid #ffc92800}to{outline:14px solid var(--gold)}}
 .bump{animation:bump .28s}
 @keyframes bump{40%{transform:scale(1.13) rotate(-3deg)}}
 .nope{animation:nope .35s}
@@ -502,10 +502,19 @@ function settle(){
    VIEW
    The scene is drawn in world units. S is world units to canvas pixels.
    ============================================================ */
-const cv=$('world'),cx=cv.getContext('2d');
+const cv=$('world'),cx=cv.getContext('2d',{alpha:false});
 let V={};
+/* a slow tablet gets a softer picture instead of a jumpy one */
+const SHARP=[1.75,1.25,1,.75]; let sharp=0,slowN=0,seenN=0;
+function watchSpeed(ms){
+  if(ms>250) return;
+  if(ms>25) slowN++;
+  if(++seenN<45) return;
+  if(slowN>22&&sharp<SHARP.length-1){ const was=V.dpr; do sharp++; while(sharp<SHARP.length-1&&Math.min(SHARP[sharp],devicePixelRatio||1)>=was); resize(); }
+  slowN=seenN=0;
+}
 function resize(){
-  const w=innerWidth,h=innerHeight,dpr=Math.min(1.75,devicePixelRatio||1);
+  const w=innerWidth,h=innerHeight,dpr=Math.min(SHARP[sharp],devicePixelRatio||1);
   cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
   const s=Math.min(w/(w<600?700:1000),h/720),W=w/s,H=h/s,t=clamp((H-720)/700,0,1);
   const apron=lerp(112,200,t),pitH=lerp(104,150,t),gap=lerp(12,18,t),laneH=lerp(80,118,t),K=lerp(1,1.3,t);
@@ -866,7 +875,7 @@ function drawPodium(dt){
 }
 
 /* --------------- button pictures --------------- */
-function btnCanvas(id){ const c=$(id).querySelector('canvas'),r=Math.min(2,V.dpr*1.2); if(c.width!==Math.round(138*r)) c.width=c.height=Math.round(138*r); const g=c.getContext('2d'); g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,138,138); return g; }
+function btnCanvas(id){ const c=$(id).querySelector('canvas'),r=Math.min(2,Math.max(1,V.dpr)*1.2); if(c.width!==Math.round(138*r)) c.width=c.height=Math.round(138*r); const g=c.getContext('2d'); g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,138,138); return g; }
 function drawButtons(){
   const me=G.me;
   if(!$('pitBtn').classList.contains('hide')){
@@ -938,7 +947,7 @@ function buildMenu(){
   [...$('carRow').children].forEach((b,i)=>tap(b,()=>{ save.car=i; store(); const f=[330,392,494,587][i]; tone(f,.12,'square',.07); tone(f*1.5,.2,'square',.05,.1); drawCards(); }));
   [...$('trackRow').children].forEach((b,i)=>tap(b,()=>{ save.track=i; store(); tiles={}; sfx.poke(); drawCards(); }));
 }
-function cardCanvas(b){ const c=b.querySelector('canvas'),w=b.clientWidth,h=b.clientHeight; if(!w) return null; c.width=w*V.dpr; c.height=h*V.dpr; const g=c.getContext('2d'); g.setTransform(V.dpr,0,0,V.dpr,0,0); g.lineJoin='round'; return {g,w,h}; }
+function cardCanvas(b){ const c=b.querySelector('canvas'),w=b.clientWidth,h=b.clientHeight; if(!w) return null; const q=Math.min(1.75,devicePixelRatio||1); c.width=w*q; c.height=h*q; const g=c.getContext('2d'); g.setTransform(q,0,0,q,0,0); g.lineJoin='round'; return {g,w,h}; }
 function drawCards(){
   if(!$('carRow').children.length||G) return;
   [...$('carRow').children].forEach((b,i)=>{ b.classList.toggle('sel',save.car===i); b.setAttribute('aria-pressed',save.car===i); const q=cardCanvas(b); if(!q) return; const {g,w,h}=q,s=Math.min(w/250,h/150); g.fillStyle='#8a92a5'; g.fillRect(0,h*.74,w,h); g.fillStyle='#fff'; for(let x=10;x<w;x+=62) g.fillRect(x,h*.9,36,5); g.translate(w/2+4,h*.84); g.scale(s,s); drawCar(g,{style:STYLES[i],paint:save.paint[i],num:i+1,bob:0,tire:[1,1]},{still:1}); });
@@ -989,7 +998,7 @@ addEventListener('resize',resize); addEventListener('orientationchange',()=>setT
 let last=performance.now(),uiKey='';
 function frame(now){
   requestAnimationFrame(frame); if(paused){ last=now; return; }
-  const dt=Math.min(.05,(now-last)/1000); last=now;
+  watchSpeed(now-last); const dt=Math.min(.07,(now-last)/1000); last=now;
   if(G&&G.state!=='finish'){ step(dt/2); if(G.state!=='finish') step(dt/2); }
   if(!G) ambient+=dt*90;
   draw(dt);
