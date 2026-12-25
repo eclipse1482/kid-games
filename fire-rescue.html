@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0a0e14">
 <title>Fire Rescue v3 — Fire Truck</title>
 <style>
@@ -150,11 +150,70 @@ svg.ic{width:100%;height:100%;display:block;pointer-events:none}
   #stats{gap:6px}.stt{font-size:7.5px}
   #sayTxt{font-size:clamp(12px,1.9vh,17px);text-align:left}
 }
+/* Header: house on the left, sound on the right, both still reachable over the start screen */
+#hud{display:flex}
+#sayTxt,#say{flex:1;min-width:0}
+#house{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--line);background:#0e141c;padding:4px;color:var(--text)}
+#house svg{display:block;width:100%;height:100%}
+#mute{flex:none}
+#house,#mute{position:relative;z-index:40}
+@media (orientation:landscape) and (max-height:480px){#house{width:28px;height:28px}}
+#app{touch-action:none}
+.overlay{touch-action:pan-y}
+/* Tablets: big labels and big buttons */
+@media (min-width:700px) and (min-height:600px){
+  :root{--cap:clamp(40px,6vh,54px);--th:clamp(38px,5.4vh,46px)}
+  #hud{gap:12px;padding:5px 8px;min-height:76px}
+  #house,#mute{width:64px;height:64px;border-radius:16px;padding:10px}
+  .brand{font-size:20px;letter-spacing:.5px}
+  #sayTxt{font-size:22px;line-height:1.15;letter-spacing:0;white-space:normal}
+  #stats{gap:14px}
+  .stt{font-size:18px;letter-spacing:0}.stt b{font-size:24px}
+  .bay{padding:6px;gap:6px}
+  .bayLbl{display:none}
+  .lbl,.st{font-size:18px;letter-spacing:0;line-height:1.05;white-space:normal;overflow:visible}
+  .lbl{color:#dfe9f4}.st{color:#8fa0b2}
+  .st{display:block}
+  .pedal .pa{width:clamp(48px,8vh,64px);height:clamp(48px,8vh,64px)}
+  .pedal .lbl{font-size:24px}
+  .tg{display:grid;grid-template-columns:auto auto;column-gap:8px;justify-content:center;align-content:center;justify-items:center;align-items:center}
+  .tg .lbl,.tg .st{grid-column:1/-1}
+  .icS{width:34px;height:34px}
+  .slot{width:16px;border-radius:8px}.slot i{width:40px;height:20px;border-radius:6px}
+  #baySpray{container-type:size;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+  #spray{width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:none;max-height:none}
+  #spray .pl{font-size:22px;letter-spacing:0;line-height:1.05}
+  #radio{padding:10px;gap:10px;min-height:100px}
+  #radio .ri{width:44px;height:44px}
+  #radio b,#radio span.rs{font-size:18px;letter-spacing:0;line-height:1.15;white-space:normal}
+  #radio b{font-size:20px}
+  #toast{font-size:20px;padding:10px 20px}
+  .overlay{padding:88px 14px 14px}
+  .card{width:min(780px,100%);max-height:calc(100dvh - 102px);padding:22px 26px}
+  .card h1{font-size:44px}
+  .card .sub{font-size:22px;font-weight:700;color:var(--text);margin:6px 0 10px}
+  .secTitle{font-size:18px;letter-spacing:.6px;margin:16px 0 8px}
+  .goBtn{min-height:100px;font-size:30px;border-radius:22px;margin-top:18px}
+  .mode{min-height:100px;justify-content:center;padding:10px 6px}
+  .mode b{font-size:22px;letter-spacing:0}.mode span{font-size:18px}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){
+  #app{grid-template-columns:minmax(0,1fr) clamp(240px,23vw,290px);grid-template-rows:auto minmax(0,1fr) clamp(250px,36vh,320px)}
+  #console{grid-template-columns:minmax(0,1.8fr) minmax(0,2fr) minmax(0,2.3fr) minmax(0,2.8fr) minmax(0,1.8fr)}
+  #bayHose{--cap:68px;--th:72px}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){
+  #app{grid-template-rows:auto minmax(0,1fr) clamp(130px,13vh,170px) auto}
+  #bayHose{padding:6px;gap:6px}#bayHose .lbl{font-size:18px}
+  #console{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(210px,20vh,250px) clamp(170px,17vh,210px);
+    grid-template-areas:"truck truck truck truck truck truck water water water water water water" "drive drive drive drive hose hose hose hose hose spray spray spray"}
+}
 </style>
 </head>
 <body>
 <main id="app">
   <header id="hud">
+    <a id="house" href="hub.html" aria-label="All games"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24 24 7l19 17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 23v18h26V23L24 12z" fill="#ff7b6b" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M20 41V29h8v12" fill="#ffc928"/></svg></a>
     <div class="brand">FIRE <span>RESCUE</span></div>
     <div id="sayTxt">Welcome to the fire station!</div>
     <div id="stats">
@@ -175,15 +234,15 @@ svg.ic{width:100%;height:100%;display:block;pointer-events:none}
     </div>
     <div class="bay" id="bayTruck"><div class="bayLbl">TRUCK</div>
       <button class="ctl" data-ctl="engine" type="button"><span class="cap" data-i="key"></span><span class="lbl">KEY</span></button>
-      <button class="ctl flash" data-ctl="lights" type="button"><span class="icS" data-i="beacon"></span><span class="tog"><i></i></span><span class="lbl">LIGHTS</span></button>
-      <button class="ctl flash" data-ctl="siren" type="button"><span class="icS" data-i="siren"></span><span class="tog"><i></i></span><span class="lbl">SIREN</span></button>
+      <button class="ctl tg flash" data-ctl="lights" type="button"><span class="icS" data-i="beacon"></span><span class="tog"><i></i></span><span class="lbl">LIGHTS</span></button>
+      <button class="ctl tg flash" data-ctl="siren" type="button"><span class="icS" data-i="siren"></span><span class="tog"><i></i></span><span class="lbl">SIREN</span></button>
       <button class="ctl" data-ctl="horn" type="button"><span class="cap hornCap" data-i="horn"></span><span class="lbl">HORN</span></button>
     </div>
     <div class="bay" id="bayWater"><div class="bayLbl">WATER</div>
       <button class="ctl" data-ctl="brake" type="button"><span class="cap brakeCap">P</span><span class="lbl">BRAKE</span><span class="st">OFF</span></button>
       <button class="ctl" data-ctl="hydrant" type="button"><span class="cap" data-i="hydrant"></span><span class="lbl">HYDRANT</span><span class="st">OFF</span></button>
       <button class="ctl" data-ctl="hvalve" type="button"><span class="cap" data-i="wrench"></span><span class="lbl">WATER ON</span><span class="st">SHUT</span></button>
-      <button class="ctl" data-ctl="pump" type="button"><span class="icS" data-i="fan"></span><span class="tog"><i></i></span><span class="lbl">PUMP</span><span class="st">OFF</span></button>
+      <button class="ctl tg" data-ctl="pump" type="button"><span class="icS" data-i="fan"></span><span class="tog"><i></i></span><span class="lbl">PUMP</span><span class="st">OFF</span></button>
     </div>
     <div class="bay" id="bayHose"><div class="bayLbl">HOSE</div>
       <button class="ctl" data-ctl="hose" type="button"><span class="slot"><i></i></span><span class="lbl">HOSE</span><span class="st">IN</span></button>
@@ -200,7 +259,7 @@ svg.ic{width:100%;height:100%;display:block;pointer-events:none}
 <div class="overlay" id="title">
   <div class="card">
     <h1>FIRE RESCUE</h1>
-    <div class="sub">You drive the fire truck! When the radio calls, race to the fire with your lights and siren on. Hook up the hydrant, start the pump, and drag your finger on the fire to spray it out. The glowing control is always the next one to press.</div>
+    <div class="sub">Race to the fire and spray it out!</div>
     <div class="secTitle">HOW BUSY IS THE TOWN?</div>
     <div class="modes" id="modes"></div>
     <button class="goBtn" id="startBtn" type="button">START MY SHIFT</button>
@@ -213,6 +272,7 @@ svg.ic{width:100%;height:100%;display:block;pointer-events:none}
 /* v3: stop long-press menus / callouts anywhere in the game */
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
 
 const ICONS={
   key:{d:'M8 15a4 4 0 1 1 0-8 4 4 0 0 1 0 8z M12 11h9 M18 11v3.5 M15.5 11v2.5'},
@@ -336,14 +396,18 @@ function audioFrame(){
 /* ============================================================
    STATE
    ============================================================ */
-let modeKey='busy', G=null;
+/* Totals and the chosen town are kept between visits */
+const SAVE='fire-rescue-save';
+let saved={}; try{ saved=JSON.parse(localStorage.getItem(SAVE))||{}; }catch(e){}
+function save(o){ Object.assign(saved,o); try{ localStorage.setItem(SAVE,JSON.stringify(saved)); }catch(e){} }
+let modeKey=MODES[saved.mode]?saved.mode:'busy', G=null;
 const T={};
 function newGame(){
   Object.assign(T,{x:STATION_TX,v:0,dir:0,wheel:0,engine:false,starting:0,lights:false,siren:false,brake:true,
     hydrant:false,hydT:0,hvalve:false,hvT:0,pump:false,rpm:0,press:0,hoseOut:false,hoseExt:0,ladder:false,ladT:0,
     nozzle:false,aim:null,aimHeld:false,sprayHeld:false,spraying:false,snap:null,beepT:0,ratchetT:0,puffT:0,walk:0});
   for(const b of BUILDINGS){ b.fire=null; b.soot=0; }
-  G={t:0,cam:0,M:MODES[modeKey],fires:[],nextFire:MODES[modeKey].start,out:0,stars:0,drops:[],smoke:[],steam:[],puffs:[],floats:[],
+  G={t:0,cam:0,M:MODES[modeKey],fires:[],nextFire:MODES[modeKey].start,out:saved.out||0,stars:saved.stars||0,outToday:0,drops:[],smoke:[],steam:[],puffs:[],floats:[],
      banner:null,hornT:0,crackT:0,clouds:Array.from({length:7},()=>({x:rnd(0,2400),y:rnd(250,330),s:rnd(.6,1.3)})),fid:1};
 }
 function spawnFire(){
@@ -597,7 +661,7 @@ function update(dt){
 function fireOut(f){
   f.out=true; f.gone=0;
   const s=f.t<70?3:f.t<110?2:1;
-  G.out++; G.stars+=s;
+  G.out++; G.outToday++; G.stars+=s; save({out:G.out,stars:G.stars});
   banner('FIRE OUT!'); sfx.out(); setTimeout(sfx.star,700);
   G.floats.push({x:f.b.x,y:f.b.floors*FLOOR+70,text:'+'+s+' STAR'+(s>1?'S':''),t:0,col:'#ffd23f'});
   G.floats.push({x:f.b.x+60,y:40,text:'THANK YOU!',t:-.5,col:'#ffffff'});
@@ -829,7 +893,7 @@ function drawGauges(){
   const m=sizeCv(gc); if(!m) return;
   const W=m.w,H=m.h,c=gx,d=m.dpr; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,W,H);
   const vert=H>W*.9, A=vert?{x:0,y:0,w:W,h:H/2}:{x:0,y:0,w:W/2,h:H}, B=vert?{x:0,y:H/2,w:W,h:H/2}:{x:W/2,y:0,w:W/2,h:H};
-  const fs=Math.max(8*d,Math.min(A.h*.11,A.w*.1,12*d));
+  const fs=Math.max(8*d,Math.min(A.h*.14,A.w*.12,18*d));
   lbl(c,'WATER',A.x+A.w/2,A.y+fs*.9,fs,'#8d9db0');
   const r=Math.min(A.w*.38,(A.h-fs*3)*.5), cxp=A.x+A.w/2, cyp=A.y+fs*1.6+r;
   c.fillStyle='#070a0e'; c.beginPath(); c.arc(cxp,cyp,r,0,6.3); c.fill(); c.strokeStyle='#3a4452'; c.lineWidth=Math.max(2,r*.08); c.stroke();
@@ -838,7 +902,7 @@ function drawGauges(){
   const a=lerp(a0,a1,T.press*(.95+Math.sin(G.t*20)*.02*T.press));
   c.strokeStyle='#ff6a5a'; c.lineWidth=Math.max(2,r*.1); c.lineCap='round'; c.beginPath(); c.moveTo(cxp,cyp); c.lineTo(cxp+Math.cos(a)*r*.72,cyp+Math.sin(a)*r*.72); c.stroke(); c.lineCap='butt';
   c.fillStyle='#ddd'; c.beginPath(); c.arc(cxp,cyp,r*.1,0,6.3); c.fill();
-  lbl(c,T.press>.85?'READY':T.press>.05?'FILLING':'EMPTY',cxp,cyp+r*.55,Math.max(7*d,r*.26),T.press>.85?'#4ddc86':'#8d9db0');
+  lbl(c,T.press>.85?'READY':T.press>.05?'FILLING':'EMPTY',cxp,cyp+r*.55,Math.max(7*d,Math.min(r*.34,18*d)),T.press>.85?'#4ddc86':'#8d9db0');
   const sp=spotHere(); let f=sp&&sp.b&&sp.b.fire?sp.b.fire:null; if(!f){ const tg=driveTarget(); if(tg&&tg.b) f=tg.b.fire; } if(!f) f=unacked()||null;
   lbl(c,'FIRE',B.x+B.w/2,B.y+fs*.9,fs,'#8d9db0');
   if(!f||f.out){ drawIcon(c,'fire',B.x+B.w/2,B.y+B.h/2+fs*.4,Math.min(B.w,B.h)*.4,'#3a4452'); lbl(c,f&&f.out?'ALL OUT!':'NO FIRES',B.x+B.w/2,B.y+B.h-fs*1.1,fs,f&&f.out?'#4ddc86':'#5f6e80'); return; }
@@ -897,11 +961,11 @@ function syncUI(){
   const cd=canDrive(); ctl.fwd.classList.toggle('blocked',!cd); ctl.back.classList.toggle('blocked',!cd);
   ctl.fwd.classList.toggle('held',T.dir===1); ctl.back.classList.toggle('held',T.dir===-1);
   const R=ctl.radio, u=unacked(), act=activeFires();
-  if(u){ R.className='alert'; $('rTitle').textContent='FIRE! '+u.b.name; $('rSub').textContent=u.b.addr+' — tap GOT IT'; }
+  if(u){ R.className='alert'; $('rTitle').textContent='FIRE! '+u.b.name; $('rSub').textContent=u.b.addr+' · TAP!'; }
   else if(act.length){ const tg=driveTarget(), here=spotHere()&&spotHere().b&&spotHere().b.fire&&!spotHere().b.fire.out?spotHere().b:null;
     R.className='go'; $('rTitle').textContent=here?'AT '+here.name:(tg&&tg.b?'GO: '+tg.b.addr:'ON THE WAY');
     $('rSub').textContent=act.length>1?act.length+' fires in town!':(here?'Put the fire out!':'Lights and siren!'); }
-  else { R.className=''; $('rTitle').textContent='ALL QUIET'; $('rSub').textContent=G.out?'Great job! Waiting for a call…':'Waiting for a call…'; }
+  else { R.className=''; $('rTitle').textContent='ALL QUIET'; $('rSub').textContent=G.outToday?'Great job! Waiting for a call…':'Waiting for a call…'; }
   let want=null;
   if(!b){
     if(n==='drive'){ const tg=driveTarget(); if(tg&&!T.snap) want=Math.abs(tg.tx-T.x)<110&&T.dir?null:(tg.tx>T.x?'fwd':'back'); }
@@ -920,9 +984,10 @@ function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on')
 
 function buildTitle(){
   $('modes').innerHTML=Object.keys(MODES).map(k=>'<button class="mode'+(k===modeKey?' on':'')+'" type="button" data-k="'+k+'"><b>'+MODES[k].name+'</b><span>'+MODES[k].desc+'</span></button>').join('');
-  $('modes').querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{ modeKey=b.dataset.k; buildTitle(); }));
+  $('modes').querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{ modeKey=b.dataset.k; save({mode:modeKey}); initAudio(); sfx.click(); buildTitle(); }));
 }
 $('startBtn').addEventListener('click',()=>{ initAudio(); newGame(); $('title').classList.add('hidden'); });
+document.addEventListener('visibilitychange',()=>{ if(AC) document.hidden?AC.suspend():AC.resume(); });
 $('mute').innerHTML=svg('sound');
 $('mute').addEventListener('click',()=>{ muted=!muted; $('mute').innerHTML=svg(muted?'mute':'sound'); initAudio(); });
 let last=performance.now();

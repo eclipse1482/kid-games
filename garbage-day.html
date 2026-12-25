@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0b120c">
 <title>Garbage Day — Garbage Truck</title>
 <style>
@@ -23,7 +23,7 @@ svg.ic{width:100%;height:100%;display:block;pointer-events:none}
 #hud{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;
   padding:5px 10px;background:linear-gradient(180deg,#1f3322,#141d15);border:1px solid var(--line);border-radius:12px}
 .brand{font-weight:900;letter-spacing:1.2px;font-size:13px;color:var(--lime);white-space:nowrap}
-.brand span{color:var(--text);opacity:.55}.brand small{color:var(--dim);font-size:9px;margin-left:3px}
+.brand span{color:var(--text);opacity:.55}
 #sayTxt{text-align:center;font-weight:900;font-size:clamp(13px,2.5vh,19px);letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sayTxt.wait{color:var(--dim)} #sayTxt.go{color:var(--amber)} #sayTxt.hot{color:var(--lime)}
 #stats{display:flex;gap:10px}
@@ -153,12 +153,72 @@ body.hw .hwOnly{display:block}
   #stats{gap:6px}.stt{font-size:7.5px}
   #sayTxt{font-size:clamp(12px,1.9vh,17px);text-align:left}
 }
+/* Header: house on the left, sound on the right, both still reachable over the start screen */
+#hud{display:flex}
+#sayTxt,#say{flex:1;min-width:0}
+#house{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--line);background:#0e141c;padding:4px;color:var(--text)}
+#house svg{display:block;width:100%;height:100%}
+#mute{flex:none}
+#house,#mute{position:relative;z-index:40}
+@media (orientation:landscape) and (max-height:480px){#house{width:28px;height:28px}}
+#app{touch-action:none}
+.overlay{touch-action:pan-y}
+/* Tablets: big labels and big buttons */
+@media (min-width:700px) and (min-height:600px){
+  :root{--cap:clamp(40px,6vh,54px);--th:clamp(38px,5.4vh,46px)}
+  #hud{gap:12px;padding:5px 8px;min-height:76px}
+  #house,#mute{width:64px;height:64px;border-radius:16px;padding:10px}
+  .brand{font-size:20px;letter-spacing:.5px}
+  #sayTxt{font-size:22px;line-height:1.15;letter-spacing:0;white-space:normal}
+  #stats{gap:14px}
+  .stt{font-size:18px;letter-spacing:0}.stt b{font-size:24px}
+  .bay{padding:6px;gap:6px}
+  .bayLbl{display:none}
+  .lbl,.st{font-size:18px;letter-spacing:0;line-height:1.05;white-space:normal;overflow:visible}
+  .lbl{color:#dfe9f4}.st{color:#8fa0b2}
+  .st{display:block}
+  .pedal .pa{width:clamp(48px,8vh,64px);height:clamp(48px,8vh,64px)}
+  .pedal .lbl{font-size:24px}
+  .tg{display:grid;grid-template-columns:auto auto;column-gap:8px;justify-content:center;align-content:center;justify-items:center;align-items:center}
+  .tg .lbl,.tg .st{grid-column:1/-1}
+  .icS{width:34px;height:34px}
+  .slot{width:16px;border-radius:8px}.slot i{width:40px;height:20px;border-radius:6px}
+  #bayPush{container-type:size;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+  #push{width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:none;max-height:none}
+  #push .pl{font-size:22px;letter-spacing:0;line-height:1.05}
+  #radio{padding:10px;gap:10px;min-height:100px}
+  #radio .ri{width:44px;height:44px}
+  #radio b,#radio span.rs{font-size:18px;letter-spacing:0;line-height:1.15;white-space:normal}
+  #radio b{font-size:20px}
+  #toast{font-size:20px;padding:10px 20px}
+  .overlay{padding:88px 14px 14px}
+  .card{width:min(780px,100%);max-height:calc(100dvh - 102px);padding:22px 26px}
+  .card h1{font-size:44px}
+  .card .sub{font-size:22px;font-weight:700;color:var(--text);margin:6px 0 10px}
+  .secTitle{font-size:18px;letter-spacing:.6px;margin:16px 0 8px}
+  .goBtn{min-height:100px;font-size:30px;border-radius:22px;margin-top:18px}
+  .mode{min-height:100px;justify-content:center;padding:10px 6px}
+  .mode b{font-size:22px;letter-spacing:0}.mode span{font-size:18px}
+  .ver{font-size:18px}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){
+  #app{grid-template-columns:minmax(0,1fr) clamp(240px,23vw,290px);grid-template-rows:auto minmax(0,1fr) clamp(250px,36vh,320px)}
+  #console{grid-template-columns:minmax(0,1.9fr) minmax(0,2.1fr) minmax(0,3fr) minmax(0,1fr) minmax(0,1.9fr)}
+  #bayArm,#bayBack{--cap:72px;--th:72px}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){
+  #app{grid-template-rows:auto minmax(0,1fr) clamp(130px,13vh,170px) auto}
+  #console{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:clamp(210px,20vh,250px) clamp(170px,17vh,210px);
+    grid-template-areas:"truck truck arm arm arm back" "drive drive drive push push push"}
+  #bayArm,#bayBack{--cap:72px;--th:72px}
+}
 </style>
 </head>
 <body class="hw">
 <main id="app">
   <header id="hud">
-    <div class="brand">GARBAGE <span>DAY</span><small>v2</small></div>
+    <a id="house" href="hub.html" aria-label="All games"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24 24 7l19 17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 23v18h26V23L24 12z" fill="#ff7b6b" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M20 41V29h8v12" fill="#ffc928"/></svg></a>
+    <div class="brand">GARBAGE <span>DAY</span></div>
     <div id="sayTxt">Welcome to City Works!</div>
     <div id="stats">
       <div class="stt star">BINS<b id="sBn">0</b></div>
@@ -179,7 +239,7 @@ body.hw .hwOnly{display:block}
     </div>
     <div class="bay" id="bayTruck"><div class="bayLbl">TRUCK</div>
       <button class="ctl" data-ctl="engine" type="button"><span class="cap" data-i="key"></span><span class="lbl">KEY</span></button>
-      <button class="ctl" data-ctl="lights" type="button"><span class="icS" data-i="beacon"></span><span class="tog"><i></i></span><span class="lbl">LIGHTS</span></button>
+      <button class="ctl tg" data-ctl="lights" type="button"><span class="icS" data-i="beacon"></span><span class="tog"><i></i></span><span class="lbl">LIGHTS</span></button>
       <button class="ctl" data-ctl="brake" type="button"><span class="cap brakeCap">P</span><span class="lbl">BRAKE</span><span class="st">OFF</span></button>
       <button class="ctl" data-ctl="horn" type="button"><span class="cap hornCap" data-i="horn"></span><span class="lbl">HORN</span></button>
     </div>
@@ -207,7 +267,7 @@ body.hw .hwOnly{display:block}
     <div class="secTitle">HOW BIG IS THE ROUTE?</div>
     <div class="modes" id="modes"></div>
     <button class="goBtn" id="startBtn" type="button">START MY ROUTE</button>
-    <div class="ver">Version 2</div>
+    <div class="ver">Version 3</div>
   </div>
 </div>
 <script>
@@ -249,7 +309,11 @@ const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 
-let HW=true;   // Halloween!
+/* Totals, the day and the route size are kept between visits */
+const SAVE='garbage-day-save';
+let saved={}; try{ saved=JSON.parse(localStorage.getItem(SAVE))||{}; }catch(e){}
+function save(o){ Object.assign(saved,o); try{ localStorage.setItem(SAVE,JSON.stringify(saved)); }catch(e){} }
+let HW=saved.hw!==false;   // Halloween!
 const WORLDW=6050, DEPOT_TX=380, PACKR=0.4, CURB=-30;
 const TYPES={
   trash:{name:'TRASH',col:'#3f9a4a',dk:'#24622c',site:'landfill',icon:'bin',
@@ -353,7 +417,7 @@ function audioFrame(){
 /* ============================================================
    STATE
    ============================================================ */
-let modeKey='regular', G=null;
+let modeKey=MODES[saved.mode]?saved.mode:'regular', G=null;
 const T={};
 function newGame(){
   applyTheme();
@@ -363,7 +427,7 @@ function newGame(){
     snap:null,beepT:0,puffT:0,crunchT:0,pourT:0});
   for(const h of HOUSES){ h.out=false; h.full=false; h.skel=false; h.booed=false; h.peek=0; }
   for(const k in SITES) SITES[k].pile=.35;
-  G={t:0,cam:0,M:MODES[modeKey],route:null,nextRoute:1.6,routeN:0,bins:0,stars:0,skels:0,items:[],puffs:[],floats:[],sparks:[],
+  G={t:0,cam:0,M:MODES[modeKey],route:null,nextRoute:1.6,routeN:0,bins:saved.bins||0,stars:saved.stars||0,skels:saved.skels||0,items:[],puffs:[],floats:[],sparks:[],
      litter:[],litterT:8,wavers:[],riders:[],dancers:[],banner:null,hornT:0,
      clouds:Array.from({length:7},()=>({x:rnd(0,2600),y:rnd(250,330),s:rnd(.6,1.3)})),
      birds:Array.from({length:4},(_,i)=>({a:i*1.6,r:rnd(40,80),y:rnd(190,250),sp:rnd(.6,1)})),
@@ -1017,7 +1081,7 @@ function drawGauges(){
   const m=sizeCv(gc); if(!m) return;
   const W=m.w,H=m.h,c=gx,d=m.dpr; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,W,H);
   const vert=H>W*.9, A=vert?{x:0,y:0,w:W,h:H*.55}:{x:0,y:0,w:W*.55,h:H}, B=vert?{x:0,y:H*.55,w:W,h:H*.45}:{x:W*.55,y:0,w:W*.45,h:H};
-  const fs=Math.max(8*d,Math.min(A.h*.1,A.w*.1,12*d)), ty=TY();
+  const fs=Math.max(8*d,Math.min(A.h*.13,A.w*.1,18*d)), ty=TY();
   const tw=Math.min(A.w*.26,A.h*.35), th=A.h-fs*3.4;
   const x1=A.x+A.w*.28-tw/2, x2=A.x+A.w*.72-tw/2, y0=A.y+fs*1.8;
   lbl(c,'HOPPER',x1+tw/2,A.y+fs*.9,fs,'#8fa596'); lbl(c,'TRUCK',x2+tw/2,A.y+fs*.9,fs,'#8fa596');
@@ -1029,9 +1093,9 @@ function drawGauges(){
   if(!r){ lbl(c,'ROUTE',B.x+B.w/2,B.y+fs*.9,fs,'#8fa596'); lbl(c,G.routeN?'DONE! ⭐':'GETTING READY',B.x+B.w/2,B.y+B.h/2,fs*1.1,G.routeN?'#4ddc86':'#5f7565'); return; }
   const t=TYPES[r.type], left=remaining().length;
   lbl(c,t.name,B.x+B.w/2,B.y+fs*.9,fs,t.col==='#2f7fe0'?'#7fb3ff':t.col);
-  const bs=Math.min(B.w/(r.total*.75+1),B.h*.32), rows=r.total>4?2:1, per=Math.ceil(r.total/rows);
+  const rows=r.total>4?2:1, per=Math.ceil(r.total/rows), bs=Math.min(B.w/(per*.82+.4),(B.h-fs*3.6)/(rows*.85+.25));
   let i=0; for(const h of HOUSES){ if(!h.out) continue; const row=Math.floor(i/per), col=i%per;
-    const bx=B.x+B.w/2+(col-(per-1)/2)*bs*.82, by=B.y+fs*2.2+bs*.45+row*bs*.85;
+    const bx=B.x+B.w/2+(col-(per-1)/2)*bs*.82, by=B.y+fs*1.9+bs*.6+row*bs*.85;
     c.save(); c.globalAlpha=h.full?1:.3; c.translate(bx,by); c.scale(bs/80,bs/80); drawBin(c,0,0,0,h.type,{skel:h.full&&h.skel}); c.restore(); i++; }
   c.globalAlpha=1;
   lbl(c,left?left+' BIN'+(left===1?'':'S')+' LEFT':(loaded()?'GO DUMP IT!':'ALL DONE!'),B.x+B.w/2,B.y+B.h-fs*1.1,fs,left?'#ffd23f':'#4ddc86');
@@ -1083,7 +1147,7 @@ function syncUI(){
   const cd=canDrive(); ctl.fwd.classList.toggle('blocked',!cd); ctl.back.classList.toggle('blocked',!cd);
   ctl.fwd.classList.toggle('held',T.dir===1); ctl.back.classList.toggle('held',T.dir===-1);
   const Rd=ctl.radio, r=G.route;
-  if(r&&!r.acked){ Rd.className='alert'; $('rTitle').textContent=(HW?'🎃 ':'')+TYPES[r.type].name+' DAY!'; $('rSub').textContent=r.total+' bins — tap GOT IT'; }
+  if(r&&!r.acked){ Rd.className='alert'; $('rTitle').textContent=(HW?'🎃 ':'')+TYPES[r.type].name+' DAY!'; $('rSub').textContent=r.total+' bins · TAP!'; }
   else if(r){ Rd.className='go'; const left=remaining().length; $('rTitle').textContent=TYPES[r.type].name+' ROUTE';
     $('rSub').textContent=left?left+' bin'+(left===1?'':'s')+' left':'Go to the '+siteFor().name; }
   else { Rd.className=''; $('rTitle').textContent='CITY WORKS'; $('rSub').textContent=G.routeN?'Great job! Next route soon…':'Getting ready…'; }
@@ -1098,6 +1162,7 @@ function syncUI(){
     const rc=ctl[want].getBoundingClientRect(); let top=rc.top-36; if(top<4) top=rc.bottom+2;
     ptr.style.display='block'; ptr.style.left=(rc.left+rc.width/2-17)+'px'; ptr.style.top=top+'px';
   } else ptr.style.display='none';
+  if(G.stars!==(saved.stars||0)) save({bins:G.bins,stars:G.stars,skels:G.skels});   // every bin, skeleton and route also earns a star
   $('sBn').textContent=G.bins; $('sSt').textContent=G.stars; $('sSk').textContent=G.skels;
 }
 let toastT=null;
@@ -1105,15 +1170,15 @@ function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on')
 
 function buildTitle(){
   $('themes').innerHTML=Object.keys(THEMES).map(k=>'<button class="mode'+((k==='hw')===HW?' on':'')+'" type="button" data-k="'+k+'"><b>'+THEMES[k].name+'</b><span>'+THEMES[k].desc+'</span></button>').join('');
-  $('themes').querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{ HW=b.dataset.k==='hw'; applyTheme(); buildTitle(); }));
+  $('themes').querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{ HW=b.dataset.k==='hw'; save({hw:HW}); initAudio(); sfx.click(); applyTheme(); buildTitle(); }));
   $('modes').innerHTML=Object.keys(MODES).map(k=>'<button class="mode'+(k===modeKey?' on':'')+'" type="button" data-k="'+k+'"><b>'+MODES[k].name+'</b><span>'+MODES[k].desc+'</span></button>').join('');
-  $('modes').querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{ modeKey=b.dataset.k; buildTitle(); }));
+  $('modes').querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{ modeKey=b.dataset.k; save({mode:modeKey}); initAudio(); sfx.click(); buildTitle(); }));
   $('tH').textContent=HW?'🎃 GARBAGE DAY':'🚛 GARBAGE DAY';
-  $('tSub').textContent=(HW?'Happy Halloween! Silly skeletons are hiding in the garbage cans — tap them to say hi, then give them a ride! ':'')+
-    'You drive the garbage truck! Use the robot ARM to GRAB the bin, LIFT it and dump it in. PACK the trash down, then take it to the right place to dump it out. The glowing control is always the next one to press.';
+  $('tSub').textContent=HW?'Silly skeletons are hiding in the bins!':'Grab the bins and dump them in!';
   $('startBtn').textContent=HW?'START TRICK-OR-TRASH! 🎃':'START MY ROUTE';
 }
 $('startBtn').addEventListener('click',()=>{ initAudio(); newGame(); $('title').classList.add('hidden'); });
+document.addEventListener('visibilitychange',()=>{ if(AC) document.hidden?AC.suspend():AC.resume(); });
 $('mute').innerHTML=svg('sound');
 $('mute').addEventListener('click',()=>{ muted=!muted; $('mute').innerHTML=svg(muted?'mute':'sound'); initAudio(); });
 let last=performance.now();

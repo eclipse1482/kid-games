@@ -34,6 +34,7 @@ button *{pointer-events:none}
 #topR{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;gap:6px;align-items:flex-start;pointer-events:auto}
 #mini{width:clamp(96px,17vh,150px);height:clamp(96px,17vh,150px);border-radius:50%;border:3px solid #ffffffaa;background:#123;display:block;cursor:pointer;box-shadow:0 4px 14px #0008}
 .rcol{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.hbs{display:flex;gap:6px}
 .hb{width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:20px;display:grid;place-items:center}
 #starBox{padding:4px 8px;font-weight:900;font-size:14px;text-align:center;white-space:nowrap}
 #modeTag{padding:3px 8px;font-weight:900;font-size:11px;text-align:center;white-space:nowrap;color:#5ff2a0}
@@ -96,6 +97,28 @@ button *{pointer-events:none}
 .goRow{display:flex;gap:8px}.goRow .go{flex:1}
 .big{font-size:clamp(54px,12vh,90px)}
 .ver{font-size:10px;color:var(--dim);font-weight:800;opacity:.7}
+.mute .off{display:none}.muted .mute .on{display:none}.muted .mute .off{display:block}
+.corner{position:absolute;top:max(8px,env(safe-area-inset-top));width:64px;height:64px;border-radius:16px;padding:10px;background:var(--panel);border:1px solid var(--line);color:#fff;font-size:28px;display:grid;place-items:center}
+#house{left:max(8px,env(safe-area-inset-left))}#house svg{display:block;width:100%;height:100%}
+#title .mute{right:max(8px,env(safe-area-inset-right))}
+#title .card{width:min(760px,100%);max-height:calc(100dvh - 100px);gap:14px;padding:20px 24px}
+#title{padding-top:86px}
+#title p{font-size:22px;color:#fff}
+#title .sec{font-size:18px;letter-spacing:.5px;text-align:center}
+#title .go{min-height:100px;font-size:clamp(20px,3.4vh,28px)}
+#title .ch.mode{min-height:100px;justify-content:center;font-size:26px}
+#title .ch.mode small{font-size:18px}
+#moreBtn{align-self:center;min-height:64px;padding:8px 22px;border-radius:18px;background:#ffffff14;border:2px solid var(--line);font-weight:900;font-size:20px;display:flex;align-items:center;gap:12px}
+#moreBtn .dot{width:32px;height:32px;border-radius:50%;border:3px solid #ffffff88}
+#moreBtn .arr{transition:transform .2s}#moreBtn[aria-expanded=true] .arr{transform:rotate(180deg)}
+#more{display:flex;flex-direction:column;gap:12px}#more.hidden{display:none}
+#more .ch{min-height:64px;font-size:18px}
+#more .sw{width:64px;height:64px}
+.keys{font-size:18px;color:var(--dim);font-weight:700}
+@media (hover:none){.keys{display:none}}
+@media (min-width:700px) and (min-height:600px){#hud .hb{width:64px;height:64px;border-radius:16px;font-size:28px}}
+@media (min-width:700px) and (orientation:portrait){#topR .rcol{align-items:flex-start}#topC{top:calc(max(8px,env(safe-area-inset-top)) + 214px)}}
+@media (max-height:480px){#title{padding-top:10px}#title .card{width:min(600px,calc(100% - 150px));max-height:calc(100dvh - 20px);gap:8px;padding:10px 14px}#title .big{display:none}#title .go,#title .ch.mode{min-height:64px}}
 #mapCard{width:min(980px,100%);height:calc(100dvh - 20px);display:flex;flex-direction:column;gap:8px;background:linear-gradient(#183255,#0e1f38);border-radius:22px;padding:10px;border:1px solid var(--line)}
 #mapHead{display:flex;align-items:center;gap:8px}
 #mapHead b{flex:1;text-align:center;font-size:clamp(14px,2.6vh,18px)}
@@ -116,7 +139,7 @@ button *{pointer-events:none}
   <div id="apInfo" class="box"><span id="apArrow">▲</span><span id="apTxt"></span></div>
   <div id="topC"><canvas id="compass"></canvas><div id="msg"></div></div>
   <div id="topR">
-    <div class="rcol"><div id="starBox" class="box">⭐ <span id="stars">0</span></div><div id="modeTag" class="box"></div><button class="hb" id="menuBtn" type="button" aria-label="Menu">⏸️</button></div>
+    <div class="rcol"><div id="starBox" class="box">⭐ <span id="stars">0</span></div><div id="modeTag" class="box"></div><div class="hbs"><button class="hb" id="menuBtn" type="button" aria-label="Menu">⏸️</button><button class="hb mute" type="button" aria-label="Sound on or off"><span class="on">🔊</span><span class="off">🔇</span></button></div></div>
     <canvas id="mini" aria-label="Map"></canvas>
   </div>
   <div id="stickZone"></div>
@@ -135,18 +158,21 @@ button *{pointer-events:none}
 </div>
 
 <div class="ov" id="title">
+  <a id="house" class="corner" href="hub.html" aria-label="All games"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24 24 7l19 17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 23v18h26V23L24 12z" fill="#ff7b6b" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M20 41V29h8v12" fill="#ffc928"/></svg></a>
+  <button class="corner mute" type="button" aria-label="Sound on or off"><span class="on">🔊</span><span class="off">🔇</span></button>
   <div class="card">
-    <div class="big emo">✈️</div>
-    <h1>SKY PILOT</h1>
-    <p>Fly anywhere! Push <b>POWER</b> up, roll down the runway, then pull the stick <b>back (down)</b> to fly. Fly through ⭐ golden rings, explore the mountains, and land on any runway. Watch out for trees and hills!</p>
-    <div class="sec">HOW HARD?</div>
+    <h1>✈️ SKY PILOT</h1>
+    <p>Fly through the golden rings! ⭐</p>
     <div class="row" id="modeOpt"></div>
-    <div class="sec">AIRPORT</div>
-    <div class="row" id="apList"></div>
-    <div class="sec">PLANE COLOR</div>
-    <div class="row" id="colors"></div>
     <div class="goRow"><button class="go" id="startBtn" type="button">TAKE OFF 🛫</button><button class="go blue" id="landBtn" type="button">PRACTICE LANDING 🛬</button></div>
-    <div class="ver">Version 2 · Keyboard: arrows/WASD steer (⬆ = nose down, ⬇ = climb) · Shift/Ctrl power · G wheels · F flaps · B brake · C camera · M map</div>
+    <button id="moreBtn" type="button" aria-expanded="false" aria-controls="more"></button>
+    <div id="more" class="hidden">
+      <div class="sec">AIRPORT</div>
+      <div class="row" id="apList"></div>
+      <div class="sec">PLANE COLOR</div>
+      <div class="row" id="colors"></div>
+      <div class="keys">Arrows steer · Shift and Ctrl power · G wheels · F flaps · B brake · C camera · M map</div>
+    </div>
   </div>
 </div>
 <div class="ov hidden" id="crash">
@@ -976,16 +1002,18 @@ bigMap.addEventListener('pointerdown',e=>{
    MENUS & GAME FLOW
    ============================================================= */
 function buildMenu(){
-  $('modeOpt').innerHTML='<button class="ch mode'+(OPT.easy?' on':'')+'" type="button" data-v="1">😊 EASY<small>gentle, forgiving landings, landing helper, wheels drop by themselves</small></button>'+
-    '<button class="ch mode'+(!OPT.easy?' on':'')+'" type="button" data-v="0">🧑‍✈️ PILOT<small>full control: barrel rolls, loops, real landings</small></button>';
+  $('modeOpt').innerHTML='<button class="ch mode'+(OPT.easy?' on':'')+'" type="button" data-v="1">😊 EASY<small>soft landings, with help</small></button>'+
+    '<button class="ch mode'+(!OPT.easy?' on':'')+'" type="button" data-v="0">🧑‍✈️ PILOT<small>loops, rolls, real landings</small></button>';
   $('apList').innerHTML=APS.map((a,i)=>'<button class="ch'+(i===OPT.ap?' on':'')+'" type="button" data-i="'+i+'"><span class="emo">'+a.e+'</span>'+a.n+'</button>').join('');
   $('colors').innerHTML=PCOLS.map((c,i)=>'<button class="sw'+(i===OPT.color?' on':'')+'" type="button" data-i="'+i+'" aria-label="'+c.n+'" style="background:rgb('+c.c.map(v=>v*255|0).join(',')+')"></button>').join('');
+  const ap=APS[OPT.ap], pc=PCOLS[OPT.color];
+  $('moreBtn').innerHTML='<span class="dot" style="background:rgb('+pc.c.map(v=>v*255|0).join(',')+')"></span><span class="emo">'+ap.e+'</span>'+ap.n+'<span class="arr">▼</span>';
   $('modeOpt').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{ OPT.easy=b.dataset.v==='1'; saveOpt(); sfx.click(); buildMenu(); });
   $('apList').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{ OPT.ap=+b.dataset.i; sfx.click(); buildMenu(); });
   $('colors').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{ OPT.color=+b.dataset.i; sfx.click(); buildMenu(); });
   $('modeTag').textContent=OPT.easy?'😊 EASY':'🧑‍✈️ PILOT'; $('modeTag').style.color=OPT.easy?'#5ff2a0':'#ffd23f';
   let rb=$('resumeBtn');
-  if(running&&!rb){ rb=document.createElement('button'); rb.id='resumeBtn'; rb.className='go grey'; rb.type='button'; rb.textContent='KEEP FLYING ▶️'; $('startBtn').parentNode.before(rb);
+  if(running&&!rb){ rb=document.createElement('button'); rb.id='resumeBtn'; rb.className='go'; rb.type='button'; rb.textContent='KEEP FLYING ▶️'; $('modeOpt').before(rb);
     rb.onclick=()=>{ saveOpt(); if(builtColor!==OPT.color){ buildPlane(PCOLS[OPT.color].c); builtColor=OPT.color; } $('title').classList.add('hidden'); paused=false; }; }
 }
 let builtColor=-1;
@@ -1002,9 +1030,12 @@ function startAt(spawn,x,z){
   },30);
 }
 function startApproach(a){ const p=approachPlan(a); startAt(()=>spawnApproach(a),p.x,p.z); }
+$('moreBtn').onclick=()=>{ initAudio(); sfx.click(); const open=!$('more').classList.toggle('hidden'); $('moreBtn').setAttribute('aria-expanded',open); if(open) $('more').scrollIntoView({block:'end',behavior:'smooth'}); };
+document.querySelectorAll('.mute').forEach(b=>b.onclick=()=>{ muted=!muted; document.body.classList.toggle('muted',muted); initAudio(); sfx.click(); });
+document.addEventListener('visibilitychange',()=>{ if(AC) document.hidden?AC.suspend():AC.resume(); });
 $('startBtn').onclick=()=>{ const a=APS[OPT.ap]; startAt(()=>spawnRunway(a),a.x,a.z); };
 $('landBtn').onclick=()=>startApproach(APS[OPT.ap]);
-$('menuBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); paused=true; buildMenu(); $('title').classList.remove('hidden'); });
+$('menuBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); paused=true; $('more').classList.add('hidden'); $('moreBtn').setAttribute('aria-expanded',false); buildMenu(); $('title').classList.remove('hidden'); });
 $('againBtn').onclick=()=>startApproach(S.lastAp);
 $('skyBtn').onclick=()=>{ const c=S.crashPos||S.pos; startApproach(nearAirport(c[0],c[2]).a); };
 $('crMap').onclick=()=>{ $('crash').classList.add('hidden'); openMap(); };

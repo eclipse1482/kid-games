@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0a0e14">
 <title>Fuel Hero v3 — Airport Fuel Truck</title>
 <style>
@@ -150,11 +150,71 @@ svg.ic{width:100%;height:100%;display:block;pointer-events:none}
   #stats{gap:6px}.stt{font-size:7.5px}
   #sayTxt{font-size:clamp(12px,1.9vh,17px);text-align:left}
 }
+/* Header: house on the left, sound on the right, both still reachable over the start screen */
+#hud{display:flex}
+#sayTxt,#say{flex:1;min-width:0}
+#house{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--line);background:#0e141c;padding:4px;color:var(--text)}
+#house svg{display:block;width:100%;height:100%}
+#mute{flex:none}
+#house,#mute{position:relative;z-index:40}
+@media (orientation:landscape) and (max-height:480px){#house{width:28px;height:28px}}
+#app{touch-action:none}
+.overlay{touch-action:pan-y}
+/* Tablets: big labels and big buttons */
+@media (min-width:700px) and (min-height:600px){
+  :root{--cap:clamp(40px,6vh,54px);--th:clamp(38px,5.4vh,46px)}
+  #hud{gap:12px;padding:5px 8px;min-height:76px}
+  #house,#mute{width:64px;height:64px;border-radius:16px;padding:10px}
+  .brand{font-size:20px;letter-spacing:.5px}
+  #sayTxt{font-size:22px;line-height:1.15;letter-spacing:0;white-space:normal}
+  #stats{gap:14px}
+  .stt{font-size:18px;letter-spacing:0}.stt b{font-size:24px}
+  .bay{padding:6px;gap:6px}
+  .bayLbl{display:none}
+  .lbl,.st{font-size:18px;letter-spacing:0;line-height:1.05;white-space:normal;overflow:visible}
+  .lbl{color:#dfe9f4}.st{color:#8fa0b2}
+  .st{display:block}
+  .pedal .pa{width:clamp(48px,8vh,64px);height:clamp(48px,8vh,64px)}
+  .pedal .lbl{font-size:24px}
+  .tg{display:grid;grid-template-columns:auto auto;column-gap:8px;justify-content:center;align-content:center;justify-items:center;align-items:center}
+  .tg .lbl,.tg .st{grid-column:1/-1}
+  .icS{width:34px;height:34px}
+  .slot{width:16px;border-radius:8px}.slot i{width:40px;height:20px;border-radius:6px}
+  #bayPump{container-type:size;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+  #pump{width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:none;max-height:none}
+  #pump .pl{font-size:22px;letter-spacing:0;line-height:1.05}
+  #radio{padding:10px;gap:10px;min-height:100px}
+  #radio .ri{width:44px;height:44px}
+  #radio b,#radio span.rs{font-size:18px;letter-spacing:0;line-height:1.15;white-space:normal}
+  #radio b{font-size:20px}
+  #toast{font-size:20px;padding:10px 20px}
+  .overlay{padding:88px 14px 14px}
+  .card{width:min(780px,100%);max-height:calc(100dvh - 102px);padding:22px 26px}
+  .card h1{font-size:44px}
+  .card .sub{font-size:22px;font-weight:700;color:var(--text);margin:6px 0 10px}
+  .secTitle{font-size:18px;letter-spacing:.6px;margin:16px 0 8px}
+  .goBtn{min-height:100px;font-size:30px;border-radius:22px;margin-top:18px}
+  .mode{min-height:100px;justify-content:center;padding:10px 6px}
+  .mode b{font-size:22px;letter-spacing:0}.mode span{font-size:18px}
+  #lowLamp{font-size:18px;letter-spacing:0;padding:8px 10px}#lowLamp i{width:28px;height:28px}
+  .pc{min-height:110px;justify-content:center}.pc canvas{height:62px}.pc span{font-size:18px;letter-spacing:0}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){
+  #app{grid-template-columns:minmax(0,1fr) clamp(200px,20vw,260px);grid-template-rows:auto minmax(0,1fr) clamp(250px,36vh,320px)}
+  #console{grid-template-columns:minmax(0,2fr) minmax(0,2.1fr) minmax(0,3.1fr) minmax(0,1.8fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"drive truck safe pump" "drive truck hose pump"}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){
+  #app{grid-template-rows:auto minmax(0,1fr) clamp(130px,13vh,170px) auto}
+  #console{grid-template-rows:clamp(110px,11.5vh,140px) clamp(220px,21vh,270px);
+    grid-template-areas:"safe safe safe hose hose hose" "drive drive truck truck pump pump"}
+}
 </style>
 </head>
 <body>
 <main id="app">
   <header id="hud">
+    <a id="house" href="hub.html" aria-label="All games"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24 24 7l19 17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 23v18h26V23L24 12z" fill="#ff7b6b" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M20 41V29h8v12" fill="#ffc928"/></svg></a>
     <div class="brand">FUEL <span>HERO</span></div>
     <div id="sayTxt">Welcome to work!</div>
     <div id="lowLamp"><i data-i="warn"></i><span id="lowTxt">LOW FUEL</span></div>
@@ -173,14 +233,14 @@ svg.ic{width:100%;height:100%;display:block;pointer-events:none}
     </div>
     <div class="bay" id="bayTruck"><div class="bayLbl">TRUCK</div>
       <button class="ctl" data-ctl="engine" type="button"><span class="cap" data-i="key"></span><span class="lbl">KEY</span></button>
-      <button class="ctl beacon" data-ctl="beacon" type="button"><span class="icS" data-i="beacon"></span><span class="tog"><i></i></span><span class="lbl">BEACON</span></button>
-      <button class="ctl" data-ctl="lights" type="button"><span class="icS" data-i="lights"></span><span class="tog"><i></i></span><span class="lbl">LIGHTS</span></button>
+      <button class="ctl tg beacon" data-ctl="beacon" type="button"><span class="icS" data-i="beacon"></span><span class="tog"><i></i></span><span class="lbl">BEACON</span></button>
+      <button class="ctl tg" data-ctl="lights" type="button"><span class="icS" data-i="lights"></span><span class="tog"><i></i></span><span class="lbl">LIGHTS</span></button>
       <button class="ctl" data-ctl="horn" type="button"><span class="cap hornCap" data-i="horn"></span><span class="lbl">HORN</span></button>
     </div>
     <div class="bay" id="baySafe"><div class="bayLbl">PARK SAFE</div>
       <button class="ctl" data-ctl="brake" type="button"><span class="cap brakeCap">P</span><span class="lbl">BRAKE</span><span class="st">OFF</span></button>
       <button class="ctl" data-ctl="chocks" type="button"><span class="cap" data-i="chock"></span><span class="lbl">CHOCKS</span><span class="st">UP</span></button>
-      <button class="ctl" data-ctl="ground" type="button"><span class="icS" data-i="ground"></span><span class="tog"><i></i></span><span class="lbl">GROUND</span><span class="st">OFF</span></button>
+      <button class="ctl tg" data-ctl="ground" type="button"><span class="icS" data-i="ground"></span><span class="tog"><i></i></span><span class="lbl">GROUND</span><span class="st">OFF</span></button>
     </div>
     <div class="bay" id="bayHose"><div class="bayLbl">HOSE</div>
       <button class="ctl" data-ctl="hose" type="button"><span class="slot"><i></i></span><span class="lbl">HOSE</span><span class="st">IN</span></button>
@@ -197,7 +257,7 @@ svg.ic{width:100%;height:100%;display:block;pointer-events:none}
 <div class="overlay" id="title">
   <div class="card">
     <h1>FUEL HERO</h1>
-    <div class="sub">You drive the airport fuel truck! Park safely, hook up the hose, and fill up every plane. When the LOW FUEL light flashes, you choose: fuel one more plane, or refill at the fuel depot. The glowing control is always the next one to press.</div>
+    <div class="sub">Fill up every airplane!</div>
     <div class="secTitle">PICK YOUR TRUCK</div>
     <div class="pickRow" id="truckPick"></div>
     <button class="goBtn" id="startBtn" type="button">START MY SHIFT</button>
@@ -210,6 +270,7 @@ svg.ic{width:100%;height:100%;display:block;pointer-events:none}
 /* v3: stop long-press menus / callouts anywhere in the game */
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
 
 const ICONS={
   key:{d:'M8 15a4 4 0 1 1 0-8 4 4 0 0 1 0 8z M12 11h9 M18 11v3.5 M15.5 11v2.5'},
@@ -325,13 +386,17 @@ function audioFrame(){
 /* ============================================================
    STATE
    ============================================================ */
-let truckIdx=0, G=null;
+/* Totals and the chosen truck are kept between visits */
+const SAVE='fuel-hero-save';
+let saved={}; try{ saved=JSON.parse(localStorage.getItem(SAVE))||{}; }catch(e){}
+function save(o){ Object.assign(saved,o); try{ localStorage.setItem(SAVE,JSON.stringify(saved)); }catch(e){} }
+let truckIdx=TRUCKS[saved.truck]?saved.truck:0, G=null;
 const T={};
 function newGame(){
   Object.assign(T,{x:560,v:0,dir:0,wheel:0,engine:false,starting:0,beacon:false,lights:false,brake:false,chocks:false,chockT:0,
     ground:false,groundT:0,hoseOut:false,hoseExt:0,conn:false,locking:-1,valve:false,pumping:false,pumpHeld:false,
     fuel:START_FUEL,meter:0,snap:null,beepT:0,ratchetT:0,puffT:0,wasLow:false});
-  G={t:0,cam:300,planes:0,gallons:0,gates:GATE_X.map((x,i)=>({i,x,plane:null,timer:0})),floats:[],puffs:[],bg:[],
+  G={t:0,cam:300,planes:saved.planes||0,gallons:saved.gallons||0,gates:GATE_X.map((x,i)=>({i,x,plane:null,timer:0})),floats:[],puffs:[],bg:[],
      clouds:Array.from({length:7},()=>({x:rnd(0,1600),y:rnd(190,300),s:rnd(.6,1.3)})),banner:null,used:{}};
   G.gates[0].plane=makePlane(G.gates[0],true); G.gates[1].plane=makePlane(G.gates[1],true); G.gates[2].timer=14;
   N.anim=null; N.drag=false;
@@ -549,7 +614,7 @@ function update(dt){
   if(G.banner){ G.banner.t+=dt; if(G.banner.t>2) G.banner=null; }
 }
 function planeDone(p){
-  G.planes++; sfx.star(); G.floats.push({x:p.g.x,y:250,text:'+1 STAR',t:0});
+  G.planes++; save({planes:G.planes,gallons:Math.round(G.gallons)}); sfx.star(); G.floats.push({x:p.g.x,y:250,text:'+1 STAR',t:0});
   if(G.planes%5===0){ setTimeout(()=>{ banner(G.planes+' PLANES! SUPER FUELER!'); sfx.fanfare(); },700); }
 }
 function banner(t){ G.banner={text:t,t:0}; }
@@ -801,7 +866,7 @@ function drawGauges(){
 }
 function lbl(c,t,x,y,size,col,align){ c.font='900 '+Math.round(size)+'px Segoe UI, Arial'; c.fillStyle=col; c.textAlign=align||'center'; c.textBaseline='middle'; c.fillText(t,x,y); }
 function tankGauge(c,cell,title,f,txt,col,warn,d,empty,lowMark){
-  const pad=6*d, fs=Math.max(8*d,Math.min(cell.h*.1,cell.w*.09,12*d));
+  const pad=6*d, fs=Math.max(8*d,Math.min(cell.h*.14,cell.w*.145,18*d));
   lbl(c,title,cell.x+cell.w/2,cell.y+pad+fs*.6,fs,'#8d9db0');
   const th=cell.h-pad*2-fs*2.6, tw=Math.min(cell.w*.5,th*.75), tx=cell.x+(cell.w-tw)/2, ty=cell.y+pad+fs*1.3;
   if(empty){ c.globalAlpha=.4; }
@@ -821,7 +886,7 @@ function tankGauge(c,cell,title,f,txt,col,warn,d,empty,lowMark){
   lbl(c,txt,cell.x+cell.w/2,ty+th+fs*.85,fs*1.05,warn?'#ff9a3d':'#e8f0fa');
 }
 function meter(c,cell,d){
-  const pad=6*d, fs=Math.max(8*d,Math.min(cell.h*.1,cell.w*.09,12*d));
+  const pad=6*d, fs=Math.max(8*d,Math.min(cell.h*.14,cell.w*.145,18*d));
   lbl(c,'METER',cell.x+cell.w/2,cell.y+pad+fs*.6,fs,'#8d9db0');
   const bw=cell.w*.86, bh=Math.min(cell.h*.34,bw*.3), bx=cell.x+(cell.w-bw)/2, by=cell.y+cell.h/2-bh/2+fs*.2;
   c.fillStyle='#050807'; rr(c,bx,by,bw,bh,6*d); c.fill(); c.strokeStyle='#3a4452'; c.lineWidth=2*d; c.stroke();
@@ -906,12 +971,13 @@ function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on')
 function buildTitle(){
   $('truckPick').innerHTML=TRUCKS.map((t,i)=>'<button class="pc'+(i===truckIdx?' sel':'')+'" type="button"><canvas></canvas><span style="color:'+t.col+'">'+t.name+'</span></button>').join('');
   $('truckPick').querySelectorAll('.pc').forEach((b,i)=>{
-    b.addEventListener('click',()=>{ truckIdx=i; initAudio(); sfx.horn(); buildTitle(); });
+    b.addEventListener('click',()=>{ truckIdx=i; save({truck:i}); initAudio(); sfx.horn(); buildTitle(); });
     const cv=b.querySelector('canvas'), m=sizeCv(cv); if(!m) return; const c=cv.getContext('2d'); c.clearRect(0,0,m.w,m.h);
     const k=Math.min(m.w/220,m.h/110); c.setTransform(k,0,0,k,m.w/2,m.h-6*m.dpr); truckShape(c,TRUCKS[i],{level:.7,t:0});
   });
 }
 $('startBtn').addEventListener('click',()=>{ initAudio(); newGame(); $('title').classList.add('hidden'); });
+document.addEventListener('visibilitychange',()=>{ if(AC) document.hidden?AC.suspend():AC.resume(); });
 $('mute').innerHTML=svg('sound');
 $('mute').addEventListener('click',()=>{ muted=!muted; $('mute').innerHTML=svg(muted?'mute':'sound'); initAudio(); });
 let last=performance.now();

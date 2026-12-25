@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0a0e14">
 <title>Sky Hopper v3 — Airplane Takeoff &amp; Landing</title>
 <style>
@@ -203,13 +203,83 @@ img,canvas{-webkit-user-drag:none}
   #sayTxt{font-size:clamp(13px,2vh,18px)}
   .pickRow{grid-template-columns:repeat(4,1fr)}
 }
+/* Header: house on the left, sound on the right, both still reachable over the start screen */
+#hud{display:flex}
+#sayTxt,#say{flex:1;min-width:0}
+#house{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid var(--line);background:#0e141c;padding:4px;color:var(--text)}
+#house svg{display:block;width:100%;height:100%}
+#mute{flex:none}
+#house,#mute{position:relative;z-index:40}
+@media (orientation:landscape) and (max-height:480px){#house{width:28px;height:28px}}
+#app{touch-action:none}
+.overlay{touch-action:pan-y}
+#flights{font-size:14px;font-weight:900;color:var(--amber);white-space:nowrap}
+.pic{display:none}
+/* Tablets: big labels and big controls */
+@media (min-width:700px) and (min-height:600px){
+  :root{--cap:clamp(38px,5.4vh,48px);--th:clamp(36px,5vh,44px)}
+  #hud{gap:12px;padding:5px 8px;min-height:76px}
+  #house,#mute{width:64px;height:64px;border-radius:16px;padding:10px;font-size:28px;line-height:1}
+  .brand{font-size:20px;letter-spacing:.5px}
+  #flights{font-size:24px}
+  #sayTxt{font-size:22px;letter-spacing:0;line-height:1.15}
+  .seg{height:26px;font-size:18px;letter-spacing:0}
+  #prog{display:flex;gap:4px;margin-top:5px}.seg{flex:1 1 0}
+  .cardLbl{font-size:18px;letter-spacing:0;color:#fff;text-shadow:0 1px 3px #000c}
+  .chip{font-size:18px;letter-spacing:0;line-height:1.1;padding:5px 2px}.chip b{display:block;font-size:18px}
+  .bay{padding:6px!important}.bayLbl{display:none}
+  .lbl,.st,.zone,.det,.sLbl{font-size:18px;letter-spacing:0;line-height:1.05}
+  .lbl{color:#dfe9f4;white-space:normal;overflow:visible}.st,.zone,.det,.sLbl{color:#9aabbd}
+  .mini .st{display:block}.mini .led{display:none}
+  .pic{display:block;font-size:30px;line-height:1}
+  .tg{display:grid;grid-template-columns:auto auto;column-gap:8px;justify-content:center;align-content:center;justify-items:center;align-items:center}
+  .tg .lbl,.tg .st{grid-column:1/-1}
+  .thrTrack{width:20px;margin-right:88px;border-radius:10px;height:calc(100% - 32px);margin-top:16px;margin-bottom:16px}
+  .zone{left:42px}.knob{width:52px;height:30px;border-radius:9px}
+  .revSlot,.slot{width:18px;border-radius:9px}.revSlot i{width:44px;height:22px}
+  .flapK{width:50px;height:24px}.gearK{width:42px;height:42px}
+  .gearLamp{width:16px;height:16px}
+  .lev .slot,.lev .levKnob{left:27%}.det,.det.l{left:auto;right:4px}
+  #chips{gap:6px}
+  .overlay{padding:88px 14px 14px}
+  .card{width:min(780px,100%);max-height:calc(100dvh - 102px);padding:22px 26px}
+  .card h1{font-size:44px}
+  .card .sub{font-size:22px;font-weight:700;color:var(--text);margin:6px 0 10px}
+  .secTitle{font-size:18px;letter-spacing:.6px;margin:16px 0 8px}
+  .goBtn{min-height:100px;font-size:30px;border-radius:22px;margin-top:18px}
+  .card h1{font-size:36px}
+  .card .sub{margin:2px 0 4px}.secTitle{margin:10px 0 6px}
+  .pc{min-height:100px;justify-content:center}.pc canvas{height:54px}.pc span{font-size:18px;letter-spacing:0}
+  .dc{min-height:110px;justify-content:center;position:relative}.dc .em{font-size:44px}.dc span{font-size:18px;letter-spacing:0;line-height:1.1}
+  .dc .been{position:absolute;right:8px;top:6px;font-size:26px}
+  .stat .v{font-size:32px}.stat .k{font-size:18px;letter-spacing:0}
+  .bigEm{font-size:100px}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){
+  #app{grid-template-columns:minmax(0,1fr) clamp(250px,27vw,340px);grid-template-rows:auto minmax(0,1fr) clamp(240px,35vh,310px)}
+  #side{grid-template-rows:minmax(0,.7fr) minmax(0,1.3fr) auto}
+  #chips{grid-template-columns:1fr 1fr}
+  .chip{display:flex;justify-content:center;gap:6px}
+  #console{grid-template-columns:minmax(0,3.2fr) minmax(0,2.35fr) minmax(0,1.9fr) minmax(0,2.15fr) minmax(0,1.1fr)}
+  .brand{display:none}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){
+  #app{grid-template-rows:auto minmax(0,1fr) clamp(200px,19vh,250px) auto}
+  #side{grid-template-columns:minmax(0,.62fr) minmax(0,1fr)}
+  #console{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:clamp(200px,19vh,240px) clamp(190px,18vh,230px)}
+  #bayL{grid-column:1/10}#bayR{grid-column:10/13}
+  #bayThr{grid-column:1/6;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}#bayStick{grid-column:6/9}#bayLev{grid-column:9/13}
+  .seg:not(.on){font-size:0}.seg.on{flex:0 0 130px}
+}
 </style>
 </head>
 <body>
 <main id="app">
   <header id="hud">
+    <a id="house" href="hub.html" aria-label="All games"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24 24 7l19 17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 23v18h26V23L24 12z" fill="#ff7b6b" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M20 41V29h8v12" fill="#ffc928"/></svg></a>
     <div class="brand">SKY <span>HOPPER</span></div>
     <div id="say"><div id="sayTxt">Welcome aboard, Captain!</div><div id="prog"></div></div>
+    <div id="flights" aria-label="Stars">⭐ <b id="sFl">0</b></div>
     <button id="mute" type="button" aria-label="Sound on or off">🔊</button>
   </header>
   <section id="wind"><canvas id="windCv" aria-label="Cockpit windshield"></canvas></section>
@@ -225,11 +295,11 @@ img,canvas{-webkit-user-drag:none}
   </aside>
   <section id="console">
     <div class="bay" id="bayL"><div class="bayLbl">OVERHEAD</div>
-      <button class="mini ctl" data-ctl="battery" type="button"><i class="led"></i><span class="tog"><i></i></span><span class="lbl">BATTERY</span><span class="st">OFF</span></button>
+      <button class="mini ctl tg" data-ctl="battery" type="button"><i class="led"></i><span class="pic">🔋</span><span class="tog"><i></i></span><span class="lbl">BATTERY</span><span class="st">OFF</span></button>
       <button class="mini ctl" data-ctl="fuel" type="button"><span class="cap">⛽</span><span class="lbl">FUEL</span><span class="st">LOW</span></button>
-      <button class="mini ctl" data-ctl="door" type="button"><i class="led"></i><span class="tog"><i></i></span><span class="lbl">DOOR</span><span class="st">OPEN</span></button>
+      <button class="mini ctl tg" data-ctl="door" type="button"><i class="led"></i><span class="pic">🚪</span><span class="tog"><i></i></span><span class="lbl">DOOR</span><span class="st">OPEN</span></button>
       <button class="mini ctl" data-ctl="check" type="button"><span class="cap">✔️</span><span class="lbl">SYSTEMS</span><span class="st">CHECK</span></button>
-      <button class="mini ctl" data-ctl="lights" type="button"><i class="led"></i><span class="tog"><i></i></span><span class="lbl">LIGHTS</span><span class="st">OFF</span></button>
+      <button class="mini ctl tg" data-ctl="lights" type="button"><i class="led"></i><span class="pic">💡</span><span class="tog"><i></i></span><span class="lbl">LIGHTS</span><span class="st">OFF</span></button>
       <button class="mini ctl" data-ctl="start" type="button"><span class="cap">🌀</span><span class="lbl">ENGINES</span><span class="st">START</span></button>
     </div>
     <div class="bay" id="bayThr"><div class="bayLbl">THROTTLE</div>
@@ -266,7 +336,7 @@ img,canvas{-webkit-user-drag:none}
       </button>
     </div>
     <div class="bay" id="bayR"><div class="bayLbl">CABIN</div>
-      <button class="mini ctl" data-ctl="belt" type="button"><i class="led"></i><span class="tog"><i></i></span><span class="lbl">SEAT BELTS</span></button>
+      <button class="mini ctl tg" data-ctl="belt" type="button"><i class="led"></i><span class="pic">💺</span><span class="tog"><i></i></span><span class="lbl">SEAT BELTS</span></button>
       <button class="brakeBtn ctl on" data-ctl="brake" type="button"><span class="bk">P</span><span class="lbl">BRAKES</span></button>
     </div>
   </section>
@@ -276,7 +346,7 @@ img,canvas{-webkit-user-drag:none}
 <div class="overlay" id="title">
   <div class="card">
     <h1>✈️ SKY HOPPER</h1>
-    <div class="sub">Get your plane ready, take off, fly over the clouds, and land softly. The glowing control is always the next one to press!</div>
+    <div class="sub">Take off, fly high and land softly!</div>
     <div class="secTitle">PICK YOUR PLANE</div>
     <div class="pickRow" id="planePick"></div>
     <div class="secTitle">WHERE ARE WE FLYING?</div>
@@ -288,7 +358,7 @@ img,canvas{-webkit-user-drag:none}
   <div class="card">
     <div class="bigEm" id="doneEm">🏖️</div>
     <h1 id="doneTitle">WELCOME TO THE BEACH!</h1>
-    <div class="sub">Perfect flight, Captain. Everyone landed safe and sound.</div>
+    <div class="sub">Perfect flight, Captain! You earned a star. ⭐</div>
     <div class="stats" id="doneStats"></div>
     <button class="goBtn" id="againBtn" type="button">FLY AGAIN</button>
   </div>
@@ -301,6 +371,12 @@ img,canvas{-webkit-user-drag:none}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* Stars, places visited and the last picks are kept between visits */
+const SAVE='sky-hopper-save';
+let saved={}; try{ saved=JSON.parse(localStorage.getItem(SAVE))||{}; }catch(e){}
+function save(o){ Object.assign(saved,o); try{ localStorage.setItem(SAVE,JSON.stringify(saved)); }catch(e){} }
 
 const PLANES=[
   {name:'BLUE',  col:'#2f7fe0', col2:'#1b4f96'},
@@ -323,7 +399,7 @@ const CRUISE_FT=35000, VR=150, GLIDE=Math.tan(7*Math.PI/180), FT=3.28084;
 const ZONES={IDLE:[0,.08],TAXI:[.2,.34],CRUISE:[.5,.66],FULL:[.9,1]};
 
 const S={};
-let planeIdx=0, destIdx=0;
+let planeIdx=PLANES[saved.plane]?saved.plane:0, destIdx=DESTS[saved.dest]?saved.dest:0;
 const stick={x:0,y:0,drag:false,id:null};
 function resetState(){
   Object.assign(S,{
@@ -657,8 +733,10 @@ function update(dt){
     S.step++; S.stickDone=false; S.stepT=0;
   }
 }
+function showStars(){ $('sFl').textContent=saved.stars||0; }
 function finishFlight(){
   S.playing=false; S.thrGlide=0;
+  save({stars:(saved.stars||0)+1,been:Object.assign({},saved.been,{[DESTS[destIdx].id]:1})});
   setTimeout(()=>{
     const d=DESTS[destIdx];
     $('doneEm').textContent=d.em; $('doneTitle').textContent=d.title;
@@ -666,7 +744,7 @@ function finishFlight(){
       '<div class="stat"><div class="v">'+Math.round(S.maxAlt).toLocaleString()+'</div><div class="k">FEET HIGH</div></div>'+
       '<div class="stat"><div class="v">'+Math.round(S.maxSpd)+'</div><div class="k">TOP SPEED (KNOTS)</div></div>'+
       '<div class="stat"><div class="v">'+STEPS.filter(x=>!x.auto).length+' ✓</div><div class="k">JOBS DONE</div></div>';
-    $('done').classList.remove('hidden'); sfx.fanfare();
+    $('done').classList.remove('hidden'); sfx.fanfare(); showStars();
   },1100);
 }
 
@@ -1013,7 +1091,7 @@ function drawGauges(){
     const r=Math.min(cw*.4,(ch-lblH)*.46), gy0=row*ch+r+ch*.07;
     c.fillStyle='#070a0e'; c.beginPath(); c.arc(gx0,gy0,r,0,6.3); c.fill();
     c.strokeStyle='#3a4452'; c.lineWidth=Math.max(1.5,r*.07); c.stroke();
-    if(!on){ c.fillStyle='#39424f'; c.font='800 '+Math.round(Math.max(7,r*.26))+'px Segoe UI'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('OFF',gx0,gy0); }
+    if(!on){ c.fillStyle='#39424f'; c.font='800 '+Math.round(Math.max(7,Math.min(r*.4,18*m.dpr)))+'px Segoe UI'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('OFF',gx0,gy0); }
     else{
       const a0=Math.PI*.75, a1=Math.PI*2.25;
       c.strokeStyle='#ffffff30'; c.lineWidth=Math.max(1,r*.04);
@@ -1023,10 +1101,10 @@ function drawGauges(){
       c.strokeStyle=['#4fd6ff','#ffc53d','#ff8a4d','#4ddc86'][i]; c.lineWidth=Math.max(2,r*.1); c.lineCap='round';
       c.beginPath(); c.moveTo(gx0,gy0); c.lineTo(gx0+Math.cos(a)*r*.74,gy0+Math.sin(a)*r*.74); c.stroke(); c.lineCap='butt';
       c.fillStyle='#ddd'; c.beginPath(); c.arc(gx0,gy0,r*.1,0,6.3); c.fill();
-      c.fillStyle='#e8f0fa'; c.font='900 '+Math.round(Math.max(7,r*.3))+'px Segoe UI'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle='#e8f0fa'; c.font='900 '+Math.round(Math.max(7,Math.min(r*.42,18*m.dpr)))+'px Segoe UI'; c.textAlign='center'; c.textBaseline='middle';
       c.fillText(sweep>0?'88':g.txt,gx0,gy0+r*.5);
     }
-    c.fillStyle='#8d9db0'; c.font='900 '+Math.round(Math.max(7,Math.min(r*.3,11*m.dpr)))+'px Segoe UI'; c.textAlign='center'; c.textBaseline='top';
+    c.fillStyle='#8d9db0'; c.font='900 '+Math.round(Math.max(7,Math.min(r*.42,cw*.16,18*m.dpr)))+'px Segoe UI'; c.textAlign='center'; c.textBaseline='top';
     c.fillText(g.k,gx0,gy0+r+ch*.03);
   });
 }
@@ -1101,13 +1179,13 @@ function layoutStick(){
 function buildTitle(){
   $('planePick').innerHTML=PLANES.map((p,i)=>'<button class="pc'+(i===planeIdx?' sel':'')+'" type="button" data-i="'+i+'"><canvas></canvas><span style="color:'+p.col+'">'+p.name+'</span></button>').join('');
   $('planePick').querySelectorAll('.pc').forEach((b,i)=>{
-    b.addEventListener('click',()=>{ planeIdx=i; sfx.click(); buildTitle(); });
+    b.addEventListener('click',()=>{ planeIdx=i; save({plane:i}); initAudio(); sfx.click(); buildTitle(); });
     const cv=b.querySelector('canvas'), m=sizeCanvas(cv); if(!m) return;
     const c=cv.getContext('2d'); c.clearRect(0,0,m.w,m.h);
     drawPlaneSide(c,m.w*.52,m.h*.5,Math.min(m.w/180,m.h/70),0,PLANES[i],false);
   });
-  $('destPick').innerHTML=DESTS.map((d,i)=>'<button class="dc'+(i===destIdx?' sel':'')+'" type="button"><span class="em">'+d.em+'</span><span>'+d.name+'</span></button>').join('');
-  $('destPick').querySelectorAll('.dc').forEach((b,i)=>b.addEventListener('click',()=>{ destIdx=i; sfx.click(); buildTitle(); }));
+  $('destPick').innerHTML=DESTS.map((d,i)=>'<button class="dc'+(i===destIdx?' sel':'')+'" type="button"><span class="em">'+d.em+'</span><span>'+d.name+'</span>'+(saved.been&&saved.been[d.id]?'<i class="been">⭐</i>':'')+'</button>').join('');
+  $('destPick').querySelectorAll('.dc').forEach((b,i)=>b.addEventListener('click',()=>{ destIdx=i; save({dest:i}); initAudio(); sfx.click(); buildTitle(); }));
 }
 $('boardBtn').addEventListener('click',()=>{
   initAudio(); resetState(); clouds=[]; sideClouds=[];
@@ -1116,6 +1194,7 @@ $('boardBtn').addEventListener('click',()=>{
 $('againBtn').addEventListener('click',()=>{
   $('done').classList.add('hidden'); $('title').classList.remove('hidden'); resetState(); buildTitle();
 });
+document.addEventListener('visibilitychange',()=>{ if(AC) document.hidden?AC.suspend():AC.resume(); });
 $('mute').addEventListener('click',()=>{ muted=!muted; $('mute').textContent=muted?'🔇':'🔊'; initAudio(); });
 document.addEventListener('keydown',e=>{
   const st=cur(); if(!st||!S.playing) return;
@@ -1134,7 +1213,7 @@ function frame(now){
 }
 window.addEventListener('resize',()=>{ layoutStick(); buildTitle(); });
 window.addEventListener('orientationchange',()=>setTimeout(()=>{layoutStick();buildTitle();},150));
-resetState(); buildTitle(); layoutStick();
+resetState(); buildTitle(); layoutStick(); showStars();
 requestAnimationFrame(frame);
 window.__AP={S,STEPS,press,cur,isReady,update,ZONES,stick,sfx};
 })();
