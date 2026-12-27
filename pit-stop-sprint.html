@@ -198,12 +198,13 @@ const ease=t=>t*t*(3-2*t), TAU=Math.PI*2, INK='#1c1830';
    ============================================================ */
 const V0=285;                          // top speed on fresh tires
 const TIRE_SLOW=.32, EMPTY=.34;        // speed lost on a worn-out set, speed left on an empty tank
-const DRAFT=320, DRAFT_UP=.05;         // how far back a slipstream reaches, and how much speed it gives
+const DRAFT=320, DRAFT_UP=.05, DRAFT_GAS=.2;   // how far back a slipstream reaches, the speed it adds and the gas it saves
 /* No two sets of tires wear alike and no two tanks burn alike, so players who make the same calls
    still get a different winner each race. The buttons show it happening. Good calls matter more. */
 const TIRE_LUCK=.4, GAS_LUCK=.06, luck=n=>rnd(1-n,1+n);
 const CORNER=.9, ACCEL=230, BRAKE=420;
 const PIT_V=165, T_TIRES=5.5, T_GAS_MIN=.8;
+const CREW_LUCK=.5;                    // the most a crew can fumble at the start of a stop
 const BOX_WAIT=.05;                    // boxes nearer the exit get away first, so their crews start a moment later
 const PIT_ROAD=3, SPARE=.1;            // seconds lost driving through the pit, and laps of gas kept in hand
 const HALF=56, EDGE=36, CAR_L=66, CAR_W=33;
@@ -358,13 +359,13 @@ const curve=(R,s)=>R.k[(mod(s,R.L)/R.L*R.N)|0], line=(R,s)=>R.o[(mod(s,R.L)/R.L*
 let G=null,paused=false;
 function makeCar(i,slot){
   return {style:STYLES[i],paint:save.paint[i],num:i+1,d:-(48+slot*44),o:slot%2?-20:24,v:0,tire:1,gas:1,call:null,mode:'race',sv:null,
-    mine:save.seats.includes(i),skill:1,done:0,t:0,hop:0,yaw:0,wait:0,stops:0,dry:false,side:0,wear:luck(TIRE_LUCK),burn:luck(GAS_LUCK)};
+    mine:save.seats.includes(i),skill:1,done:0,t:0,hop:0,yaw:0,wait:0,stops:0,dry:false,side:0,wind:0,wear:luck(TIRE_LUCK),burn:luck(GAS_LUCK)};
 }
 function newRace(ti){
   const R=buildTrack(TRACKS[ti]),T={...TRACKS[ti]},n=save.seats.filter(c=>c>=0).length;
   G={ti,T,R,free:!!T.free,laps:save.laps,len:save.laps*R.L,state:'lights',t:0,lt:0,lit:0,time:0,cars:[],parts:[],pops:[],pads:[],multi:n>1,corners:n>1||save.seats[0]<0&&save.seats[1]<0,n,goalN:0,goalDone:false,over:0,flag:false,pits:0};
   setGoal();
-  if(!T.free) T.tank=Math.min(T.tank,save.laps*.8);                    // a short race starts with a smaller tank, so there is always a stop to plan
+  if(!T.free) T.tank=Math.min(T.tank,save.laps*.72);                    // a short race starts with a smaller tank, so there is always a stop to plan
   /* everybody draws a random place on the grid, in every race */
   const grid=[0,1,2,3]; for(let i=3;i>0;i--){ const j=Math.random()*(i+1)|0; [grid[i],grid[j]]=[grid[j],grid[i]]; }
   const level=G.multi?Math.min(save.level,8):save.level; let k=0;
@@ -435,8 +436,10 @@ function drive(c,dt){
     const on=G.pads.filter(p=>p.car.mode==='race'); if(on.length) top*=1+clamp((on.reduce((a,p)=>a+p.car.d,0)/on.length-c.d)/9000,-.05,.045);
   }
   const k=curve(R,s); if(Math.abs(k)>.002) top*=CORNER;
-  /* slipstream: a car close behind another is pulled along, so starting in front is no sure win */
-  if(c.mode==='race'&&G.cars.some(o=>{ if(o===c||o.mode!=='race'||o.done) return false; const g=mod(o.d-c.d,R.L); return g>4&&g<DRAFT; })) top*=1+DRAFT_UP;
+  /* slipstream: the car in front pushes the air aside, so a car close behind goes faster on less gas */
+  const draft=c.mode==='race'&&!c.done&&c.v>60&&G.cars.some(o=>{ if(o===c||o.mode!=='race'||o.done) return false; const g=mod(o.d-c.d,R.L); return g>CAR_L*.8&&g<DRAFT; });
+  if(draft) top*=1+DRAFT_UP;
+  c.wind=lerp(c.wind,draft?1:0,1-Math.pow(.02,dt));                    // the streaks fade in and out
   if(c.gas<=0) top*=EMPTY;
   if(c.done) top*=.7;
 
@@ -468,7 +471,7 @@ function drive(c,dt){
   /* the inside of a turn really is a little shorter */
   const go=c.v*dt/(1-.4*clamp(c.o,-EDGE,EDGE)*k),from=c.d; c.d+=go;
   if(!c.done){
-    c.tire=Math.max(0,c.tire-go/(R.L*G.T.tires)*c.wear); c.gas=Math.max(0,c.gas-go/(R.L*G.T.tank)*c.burn);
+    c.tire=Math.max(0,c.tire-go/(R.L*G.T.tires)*c.wear); c.gas=Math.max(0,c.gas-go/(R.L*G.T.tank)*c.burn*(draft?1-DRAFT_GAS:1));
     if(c.gas<=0&&!c.dry){ c.dry=true; if(c.mine){ sfx.empty(); pop('dry',c); } }
     if(c.mine){ const w=!!advise(c); if(w&&!c.warned) sfx.low(); c.warned=w; }
   }
@@ -535,7 +538,7 @@ function rivalCall(c){ if(canPitNow(c)) c.call=c.gas<=0?'both':chief(c,c.slip); 
 function arrive(c){
   const w=c.call||'both',gasT=T_GAS_MIN+(1-c.gas)*G.T.fill;
   c.mode='box'; c.v=0; c.side=0; c.o=BOX_O; c.yaw=0; c.t=0;
-  c.sv={what:w,tires:w==='gas'?0:T_TIRES,gas:w==='tires'?0:gasT,t:-BOX_WAIT*(c.num-1),g0:c.gas,t0:c.tire,tick:0,real:0}; if(c.mine){ G.show=c; sfx.brake(); }
+  c.sv={what:w,tires:w==='gas'?0:T_TIRES,gas:w==='tires'?0:gasT,t:-BOX_WAIT*(c.num-1)-rnd(0,CREW_LUCK),g0:c.gas,t0:c.tire,tick:0,real:0}; if(c.mine){ G.show=c; sfx.brake(); }
 }
 /* both jobs run at once */
 function service(c,dt){
@@ -773,7 +776,7 @@ function draw(dt){
     const p=spot(c); if(G.state==='lights') p.x+=Math.sin(G.t*40+c.num)*.5;
     g.save(); g.translate(p.x,p.y); g.rotate(p.a); g.scale(q,q);
     const up=Math.sin(c.hop*Math.PI)*.2; if(up>0) g.scale(1+up,1+up);
-    if(c.mode==='box') drawBox(g,c,V.tall?Math.PI/2:0); else{ if(racing&&c.mine&&c.mode==='race'){ g.lineWidth=5; g.strokeStyle='#ffc928'; g.beginPath(); rr(g,-62,-37,126,74,26); g.stroke(); } drawTop(g,c,{sy:9+up*40}); }
+    if(c.mode==='box') drawBox(g,c,V.tall?Math.PI/2:0); else{ if(racing&&c.mine&&c.mode==='race'){ g.lineWidth=5; g.strokeStyle='#ffc928'; g.beginPath(); rr(g,-62,-37,126,74,26); g.stroke(); } drawTop(g,c,{sy:9+up*40}); if(c.mode==='race') windStreaks(g,c); }
     g.restore();
     if(racing||G.state==='coast'){
       if(c.tire<.25&&c.mode==='race'&&c.v>60&&Math.random()<dt*8) smoke(p,-30,'#8b8794');
@@ -789,6 +792,13 @@ function draw(dt){
   const z=clamp(V.s,.75,1.15);
   for(const c of G.cars) if(c.mine&&racing&&!c.done) marker(g,c,z);
   G.pops.forEach((p,i)=>drawPop(g,p,dt,z)); G.pops=G.pops.filter(p=>p.t<1.7);
+}
+/* faint lines of air sliding past a car that is drafting; drawn in the car's own frame, nose to the right */
+function windStreaks(g,c){
+  if(c.wind<.05) return; g.lineCap='round'; g.lineWidth=3; g.strokeStyle='#fff';
+  [[-33,0],[33,.45],[-40,.62],[40,.12]].forEach(([y,o],i)=>{
+    const t=calm?.5:mod(G.t*1.5+o,1),x=58-t*120; g.globalAlpha=c.wind*.38*Math.sin(t*Math.PI); g.beginPath(); g.moveTo(x,y); g.lineTo(x-(i<2?34:24),y); g.stroke(); });
+  g.globalAlpha=1;
 }
 function smoke(p,back,col,k){ if(G.parts.length>90) return; G.parts.push({x:p.x+Math.cos(p.a)*back*.66,y:p.y+Math.sin(p.a)*back*.66,vx:rnd(-9,9),vy:rnd(-9,9),t:0,life:.8*(k||1),r:rnd(5,9)*(k||1),c:col,low:true}); }
 function particle(g,p,dt){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; g.globalAlpha=clamp(1-p.t/p.life,0,1)*.65; disc(g,p.x,p.y,p.r*(1+p.t*1.6),p.c,0); g.globalAlpha=1; }
