@@ -71,8 +71,12 @@ h1{margin:0;font-size:clamp(28px,7vmin,66px);line-height:1;color:var(--gold);let
 .sq{width:116px;height:116px;border-radius:34px;border:6px solid var(--ink);background:#fff;box-shadow:0 7px 0 var(--ink);display:grid;place-items:center;overflow:hidden}
 .sq:active{transform:translateY(4px)}
 #paint svg{width:78px;height:78px}
-#seats{display:grid;grid-template-columns:repeat(2,84px);grid-template-rows:20px 66px 66px;gap:5px;padding:6px 9px 9px;border:6px solid var(--ink);border-radius:26px;background:#39405a;box-shadow:0 7px 0 var(--ink)}
-#seats b{grid-column:1/-1;font-size:18px;line-height:20px;color:#fff;text-align:center}
+#players{display:grid;grid-template:22px 137px/137px 173px;gap:4px 12px;padding:6px 11px 10px;border:6px solid var(--ink);border-radius:26px;background:#39405a;box-shadow:0 7px 0 var(--ink)}
+#players b{grid-column:1/-1;font-size:18px;line-height:22px;color:#fff;text-align:center}
+#count,#seats{display:grid;gap:5px}#count{grid-template:repeat(2,66px)/repeat(2,66px)}#seats{grid-template:repeat(2,66px)/repeat(2,84px)}
+#seats.alone{opacity:.3;pointer-events:none}
+#count button{border:4px solid var(--ink);border-radius:15px;background:#fff;font-size:38px;line-height:1}
+#count button.sel{background:var(--gold);box-shadow:inset 0 0 0 4px #fff}#count button:active{transform:translateY(4px)}
 .seatBtn{border:4px solid var(--ink);border-radius:15px;background:#7d879d;overflow:hidden}
 .seatBtn canvas{width:100%;height:100%;pointer-events:none}
 .seatBtn.in{background:#fff}.seatBtn.sel{background:#ffe48a;border-color:var(--gold)}
@@ -109,19 +113,19 @@ h1{margin:0;font-size:clamp(28px,7vmin,66px);line-height:1;color:var(--gold);let
   .row{grid-template-columns:repeat(2,1fr);width:min(700px,100%)}
   .cars .pick{height:14vh}.tracks .pick{height:18vh}
   .solo .act{width:236px;height:158px}
-  #menuFoot{gap:12px}.sq{width:100px}.goBtn{min-width:210px;padding:0 16px;font-size:54px;gap:10px}.goBtn svg{width:46px;height:46px}#total{width:70px}
+  #menu{padding-left:calc(12px + var(--sal));padding-right:calc(12px + var(--sar))}#menuFoot{gap:10px}.sq{width:92px}.goBtn{min-width:168px;padding:0 10px;font-size:54px}.goBtn svg{display:none}#total{width:60px}
 }
 @media (max-width:599px){
   .row{grid-template-columns:repeat(2,1fr);gap:8px}h1{margin-top:4px;font-size:26px;white-space:normal;-webkit-text-stroke-width:7px}.pick{height:100px!important;border-width:4px}
   .mini{width:64px;height:64px}#menuFoot{gap:8px}.sq,.goBtn{height:100px}.sq{width:92px;border-radius:26px}.goBtn{font-size:36px;min-width:110px;padding:0 14px}.goBtn svg{display:none}#total{width:60px}
-  .act{width:calc(33vw - 14px);height:104px;border-radius:26px}.act.beep{width:70vw}.acts{gap:8px}#seats{display:none}#laps{width:70px}
+  .act{width:calc(33vw - 14px);height:104px;border-radius:26px}.act.beep{width:70vw}.acts{gap:8px}#players{display:none}#laps{width:70px}
   #won{margin-top:74px}
 }
 /* short screens put the calls beside the track */
 @media (orientation:landscape) and (max-height:560px){
   .mini{width:64px;height:64px}#menu{gap:4px}.pick{height:100px!important;border-width:4px}h1{font-size:26px;-webkit-text-stroke-width:7px}.sq,.goBtn{height:100px}.sq{width:100px}.goBtn{font-size:42px}
   .pad.solo{left:auto;top:80px;align-items:center;padding:4px calc(10px + var(--sar)) calc(8px + var(--sab)) 0}
-  .solo .acts{flex-direction:column;gap:9px}.act{width:124px;height:88px;border-radius:24px}.act.beep{width:124px;height:150px}#seats{display:none}
+  .solo .acts{flex-direction:column;gap:9px}.act{width:124px;height:88px;border-radius:24px}.act.beep{width:124px;height:150px}#players{display:none}
 }
 @media (prefers-reduced-motion:reduce){.goBtn{animation:none}}
 </style>
@@ -143,7 +147,7 @@ h1{margin:0;font-size:clamp(28px,7vmin,66px);line-height:1;color:var(--gold);let
   <div class="row tracks" id="trackRow"></div>
   <div id="menuFoot">
     <button class="sq" id="paint" aria-label="Paint the car"><svg viewBox="0 0 80 80"><path id="paintDrop" d="M14 34h40v30q0 6-6 6H20q-6 0-6-6z" fill="#e33b3b" stroke="#1c1830" stroke-width="5" stroke-linejoin="round"/><path d="M14 34q20-34 40 0" fill="none" stroke="#1c1830" stroke-width="4"/><path d="m46 30 18-20 8 7-18 20z" fill="#ffc928" stroke="#1c1830" stroke-width="4" stroke-linejoin="round"/></svg></button>
-    <div id="seats" role="group" aria-label="Players, one in each corner"></div>
+    <div id="players"><b>Players</b><div id="count" role="group" aria-label="How many players"></div><div id="seats" role="group" aria-label="Where everybody sits"></div></div>
     <div id="laps" role="group" aria-label="Laps"><button id="lapsUp" aria-label="More laps">+</button><canvas></canvas><button id="lapsDown" aria-label="Fewer laps">−</button></div>
     <button class="goBtn" id="goBtn">GO <svg viewBox="0 0 48 48"><path d="M12 6v36l30-18z" fill="#fff" stroke="#1c1830" stroke-width="5" stroke-linejoin="round"/></svg></button>
     <div id="total" aria-label="Stars"><svg viewBox="0 0 48 48"><use href="#starShape" fill="#ffc928"/></svg><b id="totalN">0</b></div>
@@ -924,21 +928,32 @@ function showFinish(){
   for(let i=0;i<n;i++) tone(784*Math.pow(1.19,i),.35,'triangle',.22,.6+i*.5);
   $('fact').textContent=G.T.fact; syncUi();
 }
-/* tap an empty corner to sit there, tap your corner to pick its car, tap it again to leave */
+/* The numbers say how many people play; the computer drives every other car. The small tablet shows
+   where everybody sits: tap a player to pick their car, or an empty corner to move them there. */
 const SEATS=['Bottom left','Bottom right','Top left','Top right'];
 let seat=save.seats.findIndex(c=>c>=0);
+const playing=()=>save.seats.filter(c=>c>=0).length;
+function setPlayers(n){
+  while(playing()<n){ seat=save.seats.indexOf(-1); save.seats[seat]=[0,1,2,3].find(c=>!save.seats.includes(c)); }
+  while(playing()>n) save.seats[[3,2,1,0].find(i=>save.seats[i]>=0)]=-1;
+  if(save.seats[seat]<0) seat=save.seats.findIndex(c=>c>=0);
+  store(); sfx.honk(n); drawCards();
+}
 function sit(i){
-  if(save.seats[i]<0) save.seats[i]=[0,1,2,3].find(c=>!save.seats.includes(c));
-  else if(i===seat&&save.seats.some((c,j)=>c>=0&&j!==i)){ save.seats[i]=-1; seat=save.seats.findIndex(c=>c>=0); store(); sfx.boing(); drawCards(); return; }
+  if(save.seats[i]<0){ save.seats[i]=save.seats[seat]; save.seats[seat]=-1; }
   seat=i; store(); sfx.honk(save.seats[i]+1); drawCards();
 }
+/* a small robot marks the cars that the computer drives */
+function robotMark(g,x,y,k){ g.save(); g.translate(x,y); g.scale(k,k); g.fillStyle=INK; g.fillRect(-2,-23,4,9); disc(g,0,-23,4,'#ffc928',2.5); box(g,-17,-14,34,27,8,'#dbe4f0',4); disc(g,-7,-2,4,'#2f8bff',2.5); disc(g,7,-2,4,'#2f8bff',2.5); g.fillRect(-7,6,14,3); g.restore(); }
 /* a tiny tablet with one corner lit, to show which player owns a car */
 function seatMark(g,x,y,k,i){ box(g,x-20*k,y-14*k,40*k,28*k,6*k,'#39405a',4); disc(g,x+(i%2?9:-9)*k,y+(i>1?-4:4)*k,6*k,'#ffc928',2.5); }
 function buildMenu(){
   $('carRow').innerHTML=STYLES.map((s,i)=>`<button class="pick" id="car${i}" aria-label="${s} car"><canvas></canvas></button>`).join('');
   $('trackRow').innerHTML=TRACKS.map((t,i)=>`<button class="pick" id="track${i}" aria-label="${t.name}"><canvas></canvas><span>${t.name}</span></button>`).join('');
   /* laid out like the tablet itself: top corners first */
-  $('seats').innerHTML='<b>1 to 4 players</b>'+[2,3,0,1].map(i=>`<button class="seatBtn" id="seat${i}" aria-label="${SEATS[i]} player"><canvas></canvas></button>`).join('');
+  $('count').innerHTML=[1,2,3,4].map(n=>`<button id="count${n}" aria-label="${n} player${n>1?'s':''}">${n}</button>`).join('');
+  for(let n=1;n<5;n++) tap($('count'+n),()=>setPlayers(n));
+  $('seats').innerHTML=[2,3,0,1].map(i=>`<button class="seatBtn" id="seat${i}" aria-label="${SEATS[i]} player"><canvas></canvas></button>`).join('');
   STYLES.forEach((s,i)=>{
     tap($('car'+i),()=>{ const o=save.seats.indexOf(i); if(o>=0) save.seats[o]=save.seats[seat]; save.seats[seat]=i; store(); sfx.honk(i+1); drawCards(); });
     tap($('track'+i),()=>{ save.track=i; store(); sfx.poke(); drawCards(); });
@@ -948,14 +963,16 @@ function buildMenu(){
 function cardCanvas(b){ const c=b.querySelector('canvas'),w=c.clientWidth,h=c.clientHeight; if(!w) return null; const q=Math.min(1.75,devicePixelRatio||1); c.width=w*q; c.height=h*q; const g=c.getContext('2d'); g.setTransform(q,0,0,q,0,0); g.lineJoin='round'; return {g,w,h}; }
 function drawCards(){
   if(G||!$('carRow').children.length) return;
-  STYLES.forEach((s,i)=>{ const b=$('car'+i),at=save.seats.indexOf(i),on=at>=0,many=save.seats.filter(c=>c>=0).length>1; b.classList.toggle('sel',at===seat); b.setAttribute('aria-pressed',on); const q=cardCanvas(b); if(!q) return; const {g,w,h}=q,k=Math.min(w/142,h/84);
-    g.fillStyle='#6b7284'; g.fillRect(0,0,w,h); if(on){ g.fillStyle='#ffe48a'; g.fillRect(0,0,w,h); g.fillStyle='#6b7284'; g.fillRect(0,h*.14,w,h*.72); } g.fillStyle='#fff'; g.fillRect(0,h*.14,w,5); g.fillRect(0,h*.86-5,w,5); g.translate(w/2,h/2); g.scale(k,k); g.save(); drawTop(g,{style:s,paint:save.paint[i],tire:1}); g.restore(); if(on&&many){ g.scale(1/k,1/k); seatMark(g,w/2-32,h/2-26,1.1,at); } });
+  STYLES.forEach((s,i)=>{ const b=$('car'+i),at=save.seats.indexOf(i),on=at>=0,many=playing()>1; b.classList.toggle('sel',at===seat); b.setAttribute('aria-pressed',on); const q=cardCanvas(b); if(!q) return; const {g,w,h}=q,k=Math.min(w/142,h/84);
+    g.fillStyle='#6b7284'; g.fillRect(0,0,w,h); if(on){ g.fillStyle='#ffe48a'; g.fillRect(0,0,w,h); g.fillStyle='#6b7284'; g.fillRect(0,h*.14,w,h*.72); } g.fillStyle='#fff'; g.fillRect(0,h*.14,w,5); g.fillRect(0,h*.86-5,w,5); g.translate(w/2,h/2); g.scale(k,k); g.save(); drawTop(g,{style:s,paint:save.paint[i],tire:1}); g.restore(); g.scale(1/k,1/k); if(!on) robotMark(g,w/2-30,h/2-26,1); else if(many) seatMark(g,w/2-32,h/2-26,1.1,at); });
   TRACKS.forEach((T,i)=>{ const b=$('track'+i); b.classList.toggle('sel',save.track===i); b.setAttribute('aria-pressed',save.track===i); const q=cardCanvas(b); if(!q) return; const {g,w,h}=q,k=Math.min(w/1010,(h-24)/650);
     g.save(); g.translate(w/2-500*k,(h-22)/2-320*k); g.scale(k,k); drawMap(g,T,i,false,true); g.restore();
     if(T.free) label(g,'∞',w/2,h*.36,58,'#fff'); else{ flagIcon(g,w/2-36,h*.33,.95); label(g,String(save.laps),w/2+28,h*.33,34,'#fff'); }
     if(save.best[i]){ disc(g,w-32,32,22,badgeCol(save.best[i]),5); label(g,String(save.best[i]),w-32,34,24,'#fff'); } });
+  for(let n=1;n<5;n++){ const on=n===playing(); $('count'+n).classList.toggle('sel',on); $('count'+n).setAttribute('aria-pressed',on); }
+  $('seats').classList.toggle('alone',playing()<2);
   save.seats.forEach((n,i)=>{ const b=$('seat'+i),on=n>=0; b.classList.toggle('in',on); b.classList.toggle('sel',on&&i===seat); b.setAttribute('aria-pressed',on); const q=cardCanvas(b); if(!q) return; const {g,w,h}=q; g.translate(w/2,h/2);
-    if(on){ g.scale(w/118,w/118); drawTop(g,{style:STYLES[n],paint:save.paint[n]},{flat:1}); } else{ g.lineCap='round'; for(const [c,l] of [[INK,15],['#fff',7]]){ g.strokeStyle=c; g.lineWidth=l; g.beginPath(); g.moveTo(-13,0); g.lineTo(13,0); g.moveTo(0,-13); g.lineTo(0,13); g.stroke(); } } });
+    if(on){ g.scale(w/118,w/118); drawTop(g,{style:STYLES[n],paint:save.paint[n]},{flat:1}); } else disc(g,0,0,7,'#5b647a',0); });
   const lq=cardCanvas($('laps')); if(lq){ const k=Math.min(1,lq.w/80); flagIcon(lq.g,lq.w/2-30*k,lq.h/2,.62*k); label(lq.g,String(save.laps),lq.w/2+17*k,lq.h/2+1,24*k,'#fff'); }
   $('lapsUp').disabled=save.laps===LAPS[LAPS.length-1]; $('lapsDown').disabled=save.laps===LAPS[0];
   $('totalN').textContent=save.stars; $('paintDrop').setAttribute('fill',COLORS[save.paint[save.seats[seat]]][0]);
