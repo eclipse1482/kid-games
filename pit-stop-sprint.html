@@ -22,24 +22,32 @@ canvas{display:block}
 #cornerL{left:calc(10px + var(--sal))}#cornerR{right:calc(10px + var(--sar));flex-direction:row-reverse}
 .mini{width:72px;height:72px;border-radius:22px;border:5px solid var(--ink);background:#fff;display:grid;place-items:center;
   box-shadow:0 5px 0 var(--ink);color:var(--ink);text-decoration:none}
-.mini:active,.act:active,.me:active{transform:translateY(4px)}
+.mini:active,.act:active,.me:active,.shift:active{transform:translateY(4px)}
 .mini svg{width:42px;height:42px;display:block}
 
 /* pit calls: one wide pad along the bottom, or one pad in each player's corner */
 .pad{position:absolute;z-index:20;display:flex;gap:8px;--car:#fff}
 .acts{display:flex;gap:14px;justify-content:center}
-.act,.me{position:relative;border:6px solid var(--ink);background:#fff;overflow:visible}
+.act,.me,.shift{position:relative;border:6px solid var(--ink);background:#fff;overflow:visible}
 .act{width:216px;height:132px;border-radius:36px;box-shadow:0 7px 0 var(--ink)}
-.act canvas,.me canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.act canvas,.me canvas,.shift canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .act.on{background:#c9f5d2;border-color:#1f9d3c}
 .act.off{background:#e3e8ef}.act.off canvas{opacity:.35}
 .act.on.off{background:#c9f5d2}.act.on.off canvas{opacity:1}
 .act.go{background:#cfd6e2}.act.go.ready{background:var(--go)}.act.go.set{background:#c9f5d2}
 .act.beep{width:300px;background:var(--gold)}
 .pad.solo{left:0;right:0;bottom:0;justify-content:center;padding:8px calc(12px + var(--sar)) calc(16px + var(--sab)) calc(12px + var(--sal))}
-.pad.solo .me{display:none}
+/* the shifter: its lever slides from SAVE to PUSH */
+.shift{width:176px;height:132px;border-radius:30px;background:#8fa3c4;box-shadow:0 7px 0 var(--ink);transition:background .2s}
+.shift.push{background:#e8542f}
+.shift i{position:absolute;border:4px solid var(--ink);border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 12%,transparent 13%),var(--car);box-shadow:0 5px 0 #0006;pointer-events:none;transition:transform .16s cubic-bezier(.3,1.5,.6,1)}
+.shift.push i{transform:translate(var(--dx),var(--dy))}
 .pad.seat{flex-direction:column;width:168px;height:calc(50% - 16px)}
-.seat .me{flex:0 0 clamp(56px,9vh,76px);border-width:5px;border-radius:24px;background:var(--car);box-shadow:0 5px 0 var(--ink)}
+.seat .top{flex:0 0 clamp(80px,13vh,104px);display:flex;gap:10px}
+.seat .shift{flex:1;width:auto;height:auto;min-width:0;border-width:5px;border-radius:24px;box-shadow:0 5px 0 var(--ink)}
+.seat .me{border-width:5px;border-radius:24px;background:var(--car);box-shadow:0 5px 0 var(--ink)}
+/* on a wide screen the car's own button sits beside the calls, below or above the track */
+@media (orientation:landscape){.seat .me{position:absolute;bottom:0;width:132px;height:64px}.s0 .me,.s3 .me{left:calc(100% + 10px)}.s1 .me,.s2 .me{right:calc(100% + 10px)}}
 .seat .acts{flex:1;min-height:0;flex-direction:column;gap:10px}
 .seat .act,.seat .act.beep{flex:1;width:auto;height:auto;min-height:0;min-width:0;border-width:5px;border-radius:26px;box-shadow:0 5px 0 var(--ink)}
 .seat .act.on{background:#c9f5d2}
@@ -114,18 +122,18 @@ h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-si
   #cornerL,#cornerR{flex-direction:column}
 }
 @media (orientation:portrait){
-  .pad.seat{width:calc(50% - 56px);height:var(--ph,250px)}.seat .acts{flex-direction:row}.seat .me{flex-basis:76px}
+  .pad.seat{width:calc(50% - 56px);height:var(--ph,250px)}.seat .acts{flex-direction:row}.seat .me{flex:.8}
 }
 @media (orientation:portrait) and (min-width:600px){
   #menu{padding:calc(278px + var(--sat)) calc(16px + var(--sar)) calc(200px + var(--sab)) calc(16px + var(--sal))}
   .tracks{grid-template-columns:repeat(2,1fr);width:min(640px,100%)}.tracks .pick{height:12.6vh}.bay{height:110px}
   .zone{width:calc(50% - 20px);height:172px}
-  .solo .act{width:236px;height:158px}
+  .solo .acts{width:100%}.solo .act,.solo .shift{height:158px}.solo .act{flex:0 1 200px;min-width:0}.solo .act.beep{flex-basis:300px}.solo .shift{flex:0 0 150px}
 }
 @media (max-width:599px){
   #menu{padding:calc(88px + var(--sat)) 12px calc(12px + var(--sab))}.row{gap:8px}.tracks{grid-template-columns:repeat(2,1fr)}h1{top:14px;font-size:26px;white-space:normal;-webkit-text-stroke-width:7px}.tracks .pick{height:100px;border-width:4px}
   .mini{width:64px;height:64px}.sq,.goBtn{height:100px}.sq{width:92px;border-radius:26px}
-  .act{width:calc(33vw - 14px);height:104px;border-radius:26px}.act.beep{width:70vw}.acts{gap:8px}#players,.zone{display:none}.bay{height:72px;border-width:4px}.bay.sel{border-color:var(--gold);background:#ffe48a}
+  .act,.shift{width:calc(25vw - 13px);height:104px;border-radius:26px;border-width:5px}.act.beep{width:66vw}.acts{gap:8px}#players,.zone{display:none}.bay{height:72px;border-width:4px}.bay.sel{border-color:var(--gold);background:#ffe48a}
   #won{margin-top:74px}
 }
 /* short screens put the calls beside the track */
@@ -133,9 +141,9 @@ h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-si
   .mini{width:64px;height:64px}#menu{gap:4px;padding:calc(54px + var(--sat)) calc(90px + var(--sar)) calc(8px + var(--sab)) calc(90px + var(--sal))}.tracks .pick{height:104px;border-width:4px}h1{top:12px;font-size:26px;-webkit-text-stroke-width:7px}
   #menuFoot i{display:none}.sq,.goBtn,#laps{height:92px}.sq{width:92px}.goBtn{font-size:42px;min-width:150px}.goBtn svg{display:none}
   .pad.solo{left:auto;top:80px;align-items:center;padding:4px calc(10px + var(--sar)) calc(8px + var(--sab)) 0}
-  .solo .acts{flex-direction:column;gap:9px}.act{width:124px;height:88px;border-radius:24px}.act.beep{width:124px;height:150px}#players,.zone{display:none}.bay{height:72px;border-width:4px}.bay.sel{border-color:var(--gold);background:#ffe48a}
+  .solo .acts{flex-direction:column;gap:9px}.act,.shift{width:124px;height:clamp(64px,calc(25vh - 30px),92px);border-radius:24px;border-width:5px}.act.beep{width:124px;height:150px}#players,.zone{display:none}.bay{height:72px;border-width:4px}.bay.sel{border-color:var(--gold);background:#ffe48a}
 }
-@media (prefers-reduced-motion:reduce){.goBtn{animation:none}.toy{transition:none}}
+@media (prefers-reduced-motion:reduce){.goBtn{animation:none}.toy,.shift i{transition:none}}
 </style>
 </head>
 <body>
@@ -198,14 +206,14 @@ const ease=t=>t*t*(3-2*t), TAU=Math.PI*2, INK='#1c1830';
    ============================================================ */
 const V0=285;                          // top speed on fresh tires
 const TIRE_SLOW=.32, EMPTY=.34;        // speed lost on a worn-out set, speed left on an empty tank
-const DRAFT=320, DRAFT_UP=.05, DRAFT_GAS=.2;   // how far back a slipstream reaches, the speed it adds and the gas it saves
+const DRAFT=320, DRAFT_UP=.05, DRAFT_GAS=.2, PUSH_UP=.12, PUSH_GAS=2, PUSH_TIRE=2;   // how far back a slipstream reaches, the speed it adds and the gas it saves
 /* No two sets of tires wear alike and no two tanks burn alike, so players who make the same calls
    still get a different winner each race. The buttons show it happening. Good calls matter more. */
 const TIRE_LUCK=.4, GAS_LUCK=.06, luck=n=>rnd(1-n,1+n);
 const CORNER=.9, ACCEL=230, BRAKE=420;
 const PIT_V=165, T_TIRES=5.5, T_GAS_MIN=.8;
 const CREW_LUCK=.5;                    // the most a crew can fumble at the start of a stop
-const BOX_WAIT=.05;                    // boxes nearer the exit get away first, so their crews start a moment later
+const BOX_WAIT=.035;                    // boxes nearer the exit get away first, so their crews start a moment later
 const PIT_ROAD=3, SPARE=.1;            // seconds lost driving through the pit, and laps of gas kept in hand
 const HALF=56, EDGE=36, CAR_L=66, CAR_W=33;
 const PIT_O=92, BOX_O=132;             // pit lane and boxes, measured toward the infield
@@ -291,6 +299,7 @@ const sfx={
   poke:()=>tone(600,.09,'triangle',.2,0,760),
   honk:n=>{const f=[330,392,494,587][n-1]||392;tone(f,.13,'square',.06);tone(f*1.26,.13,'square',.05);tone(f,.2,'square',.06,.17);tone(f*1.26,.2,'square',.05,.17);},
   pit:w=>{const f={tires:660,both:784,gas:880}[w];tone(f,.12,'triangle',.22);tone(f*1.25,.12,'triangle',.2,.1);tone(f*1.5,.2,'triangle',.2,.2);},
+  shift:up=>{tone(150,.05,'square',.1);tone(105,.09,'square',.12,.07);if(up){hiss(.5,900,.2,.1);tone(140,.45,'sawtooth',.07,.1,420);}else tone(330,.4,'triangle',.18,.1,170);},
   brake:()=>hiss(.5,2200,.12),
   on:n=>{for(let i=0;i<4;i++) tone(190+i*14,.04,'square',.06,i*.035);tone(130,.14,'sine',.4,.16);tone(780+n*90,.12,'triangle',.14,.2);},
   glug:p=>{tone(230+p*260,.1,'sine',.26,0,360+p*260);},
@@ -307,7 +316,7 @@ const sfx={
 };
 function engineSound(){
   if(!eng) return;
-  const on=G&&!paused&&(G.state==='race'||G.state==='lights'),c=on&&lead(),v=on?c.v/V0:0,f=54+v*66,t=AC.currentTime;
+  const on=G&&!paused&&(G.state==='race'||G.state==='lights'),c=on&&lead(),v=on?c.v/V0:0,f=54+v*66+(c&&pushing(c)?16:0),t=AC.currentTime;
   eng.o.frequency.setTargetAtTime(f,t,.08); eng.o2.frequency.setTargetAtTime(f*1.5,t,.08);
   eng.g.gain.setTargetAtTime(on?.035+v*.035:0,t,.1);
 }
@@ -359,7 +368,7 @@ const curve=(R,s)=>R.k[(mod(s,R.L)/R.L*R.N)|0], line=(R,s)=>R.o[(mod(s,R.L)/R.L*
 let G=null,paused=false;
 function makeCar(i,slot){
   return {style:STYLES[i],paint:save.paint[i],num:i+1,d:-(48+slot*44),o:slot%2?-20:24,v:0,tire:1,gas:1,call:null,mode:'race',sv:null,
-    mine:save.seats.includes(i),skill:1,done:0,t:0,hop:0,yaw:0,wait:0,stops:0,dry:false,side:0,wind:0,wear:luck(TIRE_LUCK),burn:luck(GAS_LUCK)};
+    mine:save.seats.includes(i),skill:1,done:0,t:0,hop:0,yaw:0,wait:0,stops:0,dry:false,side:0,wind:0,push:false,shiftAt:-9,mood:rnd(1,4),wear:luck(TIRE_LUCK),burn:luck(GAS_LUCK)};
 }
 function newRace(ti){
   const R=buildTrack(TRACKS[ti]),T={...TRACKS[ti]},n=save.seats.filter(c=>c>=0).length;
@@ -406,6 +415,12 @@ function callPit(c,what){
   }
   c.call=what; c.callAt=G.time; c.hop=1; sfx.pit(what); return true;
 }
+/* the shifter: PUSH for speed, SAVE for gas and tires */
+function shift(c){
+  if(G.state!=='race'||!c.mine||c.done) return false;
+  if(G.time-c.shiftAt<.3) return true;                                 // a small finger bounced
+  c.shiftAt=G.time; c.push=!c.push; c.hop=.6; sfx.shift(c.push); return true;
+}
 /* the race starts once every player has pressed GO */
 function ready(p){
   if(G.state!=='lights'||G.lit<3) return false;
@@ -439,6 +454,9 @@ function drive(c,dt){
   /* slipstream: the car in front pushes the air aside, so a car close behind goes faster on less gas */
   const draft=c.mode==='race'&&!c.done&&c.v>60&&G.cars.some(o=>{ if(o===c||o.mode!=='race'||o.done) return false; const g=mod(o.d-c.d,R.L); return g>CAR_L*.8&&g<DRAFT; });
   if(draft) top*=1+DRAFT_UP;
+  /* pushing: more speed for a lot more gas and rubber, and none of the gas a draft would save */
+  if(!c.mine) rivalShift(c,dt);
+  const push=pushing(c); if(push) top*=1+PUSH_UP;
   c.wind=lerp(c.wind,draft?1:0,1-Math.pow(.02,dt));                    // the streaks fade in and out
   if(c.gas<=0) top*=EMPTY;
   if(c.done) top*=.7;
@@ -471,7 +489,7 @@ function drive(c,dt){
   /* the inside of a turn really is a little shorter */
   const go=c.v*dt/(1-.4*clamp(c.o,-EDGE,EDGE)*k),from=c.d; c.d+=go;
   if(!c.done){
-    c.tire=Math.max(0,c.tire-go/(R.L*G.T.tires)*c.wear); c.gas=Math.max(0,c.gas-go/(R.L*G.T.tank)*c.burn*(draft?1-DRAFT_GAS:1));
+    c.tire=Math.max(0,c.tire-go/(R.L*G.T.tires)*c.wear*(push?PUSH_TIRE:1)); c.gas=Math.max(0,c.gas-go/(R.L*G.T.tank)*c.burn*(push?PUSH_GAS:draft?1-DRAFT_GAS:1));
     if(c.gas<=0&&!c.dry){ c.dry=true; if(c.mine){ sfx.empty(); pop('dry',c); } }
     if(c.mine){ const w=!!advise(c); if(w&&!c.warned) sfx.low(); c.warned=w; }
   }
@@ -497,7 +515,7 @@ function chief(c,slip){
     let b=after(null,w,g,left); if(left>.8) for(const j of JOBS) b=Math.min(b,stop(j,g)+after(j,w,g,left));
     return memo[key]=b;
   };
-  const w=Math.min(1,1-c.tire+e/T.tires),g=Math.max(0,gasLaps(c)-e);
+  const p=pushing(c)&&c.mine; const w=Math.min(1,1-c.tire+e*(p?PUSH_TIRE:1)/T.tires),g=Math.max(0,gasLaps(c)-e*(p?PUSH_GAS:1));
   let call=null,time=after(null,w,g,rest)-.5+(slip?rnd(-slip,slip)*.5:0);
   for(const j of JOBS){ const t=stop(j,g)+after(j,w,g,rest)+(slip?rnd(0,slip):0); if(t<time){ time=t; call=j; } }
   return call;
@@ -506,7 +524,7 @@ function chief(c,slip){
 function advise(c){
   if(c.call||c.mode!=='race'||!canPit(c)) return null;
   const e=toPit(c)/G.R.L; if(e>.6) return c.gas<=0?'both':null;
-  const key=Math.floor((c.d+toPit(c)+9)/G.R.L)+':'+c.stops; if(c.tipKey!==key){ c.tipKey=key; c.tip=chief(c); }
+  const key=Math.floor((c.d+toPit(c)+9)/G.R.L)+':'+c.stops+c.push; if(c.tipKey!==key){ c.tipKey=key; c.tip=chief(c); }
   return c.tip;
 }
 /* hold the inside line, swing out only to pass a slower car, and tuck back in once clear */
@@ -534,6 +552,23 @@ function traffic(c,s,top,set,goal){
 }
 function clearSide(c,o){ return !G.cars.some(q=>{ if(q===c||q.mode!=='race') return false; let g=mod(q.d-c.d,G.R.L); if(g>G.R.L/2) g-=G.R.L; return Math.abs(g)<CAR_L+8&&Math.abs(q.o-o)<CAR_W-2; }); }
 
+/* --------------- when to push ---------------
+   Pushing costs more than it gains, except with gas to spare at the end. Too soon, and the car runs dry
+   before the flag. Returns 'push' or 'save' when the shifter should move, or null to leave it alone. */
+const pushing=c=>c.push&&c.mode==='race'&&!c.done&&c.gas>0;
+function shiftTip(c){
+  if(c.mode!=='race'||c.done||c.gas<=0||G.free||G.state!=='race') return null;
+  const left=(G.len-c.d)/G.R.L,g=gasLaps(c);
+  if(c.push) return !c.call&&g<left*PUSH_GAS&&g>left?'save':null;      // easing off now still reaches the flag
+  return !c.call&&left<1.6&&g>left*PUSH_GAS+.12?'push':null;
+}
+/* rivals push for the flag too, some of them too soon, and now and then just to get past somebody */
+function rivalShift(c,dt){
+  if((c.mood-=dt)>0) return;
+  const left=(G.len-c.d)/G.R.L,g=gasLaps(c);
+  if(!G.free&&left<1.6&&!c.call){ c.mood=.4; c.push=g>left*PUSH_GAS+.12-c.slip*rnd(0,.06); return; }
+  c.push=!c.push&&!c.call&&c.gas>.45&&c.wind>.5&&Math.random()<.3; c.mood=c.push?rnd(.8,1.6):rnd(2,5);
+}
 function rivalCall(c){ if(canPitNow(c)) c.call=c.gas<=0?'both':chief(c,c.slip); }
 function arrive(c){
   const w=c.call||'both',gasT=T_GAS_MIN+(1-c.gas)*G.T.fill;
@@ -776,6 +811,7 @@ function draw(dt){
     const p=spot(c); if(G.state==='lights') p.x+=Math.sin(G.t*40+c.num)*.5;
     g.save(); g.translate(p.x,p.y); g.rotate(p.a); g.scale(q,q);
     const up=Math.sin(c.hop*Math.PI)*.2; if(up>0) g.scale(1+up,1+up);
+    if(pushing(c)) flames(g,c);
     if(c.mode==='box') drawBox(g,c,V.tall?Math.PI/2:0); else{ if(racing&&c.mine&&c.mode==='race'){ g.lineWidth=5; g.strokeStyle='#ffc928'; g.beginPath(); rr(g,-62,-37,126,74,26); g.stroke(); } drawTop(g,c,{sy:9+up*40}); if(c.mode==='race') windStreaks(g,c); }
     g.restore();
     if(racing||G.state==='coast'){
@@ -792,6 +828,12 @@ function draw(dt){
   const z=clamp(V.s,.75,1.15);
   for(const c of G.cars) if(c.mine&&racing&&!c.done) marker(g,c,z);
   G.pops.forEach((p,i)=>drawPop(g,p,dt,z)); G.pops=G.pops.filter(p=>p.t<1.7);
+}
+/* fire from the exhaust of a car that is pushing */
+function flames(g,c){
+  const f=calm?.5:.5+.5*Math.sin(G.t*38+c.num*2);
+  for(const y of [-13,13]) for(const [col,l,w] of [['#ff6a2b',40+f*14,11],['#ffd02e',22+f*9,6]])
+    shape(g,col,0,p=>{p.moveTo(-42,y-w);p.quadraticCurveTo(-50-l*.4,y-w,-46-l,y);p.quadraticCurveTo(-50-l*.4,y+w,-42,y+w);p.closePath();});
 }
 /* faint lines of air sliding past a car that is drafting; drawn in the car's own frame, nose to the right */
 function windStreaks(g,c){
@@ -899,8 +941,21 @@ function drawButtons(force){
     act('both',(g,x,y,u,col)=>{ if(col){ gauge(g,x,y-34*u,30*u,T); wheelIcon(g,x,y-34*u,18*u,T); gasCan(g,x,y+40*u,.8*u,F); return; } gauge(g,x-42*u,y,32*u,T); wheelIcon(g,x-42*u,y,19*u,T); gasCan(g,x+42*u,y,.84*u,F); });
     pic(at('go'),'go'+G.lit+p.ready,(g,w,h)=>{ const u=Math.min(w/216,h/132),col=h>w; if(p.ready) tick(g,w/2,h/2,2*u); else if(G.lit>=3) label(g,'GO',w/2,h/2,Math.min(h*.6,w*.42),'#fff'); else ['#ff4b45','#ffc928','#35c552'].forEach((q,i)=>disc(g,w/2+(col?0:(i-1)*62*u),h/2+(col?(i-1)*62*u:0),25*u,G.lit>i?q:'#8d97aa',5)); });
     pic(at('beep'),'beep',(g,w,h)=>{ const u=Math.min(w/280,h/118),col=w<h*1.2,z=w/5.6; hornIcon(g,col?w/2:w/2-60*u,col?h/2-z:h/2,col?w/96:1.35*u); label(g,'BEEP',col?w/2:w/2+46*u,col?h/2+z*1.5:h/2+2,col?z:44*u,'#fff'); });
+    pic(at('shift'),'shift'+c.push,(g,w,h)=>drawGate(g,w,h,at('shift'),c.push));
     if(G.corners) pic(at('me'),'me'+c.place,(g,w,h)=>{ const u=Math.min(w/150,h/62); g.fillStyle='#ffffff66'; g.beginPath(); rr(g,6,6,w-12,h-12,16); g.fill(); g.save(); g.translate(w/2-26*u,h/2); g.scale(.86*u,.86*u); drawTop(g,{style:c.style,paint:c.paint},{flat:1}); g.restore(); disc(g,w/2+48*u,h/2,20*u,badgeCol(c.place),4); label(g,String(c.place),w/2+48*u,h/2+1,24*u,'#fff'); });
   }
+}
+/* the shifter: a slot with SAVE at one end and PUSH at the other. The lever itself is an element, so it slides.
+   PUSH is on the right, or at the top on a narrow phone button, which has room for the pictures only. */
+function drawGate(g,w,h,el,push){
+  const up=w<112,size=clamp(w*.135,18,24),r=Math.min(up?w*.27:h*.25,up?h*.2:w*.2,30);
+  const A=up?[w/2,h*.76]:[w*.26,h*.38],B=up?[w/2,h*.24]:[w*.74,h*.38],m=r*.42;    // the SAVE end and the PUSH end
+  box(g,Math.min(A[0],B[0])-m,Math.min(A[1],B[1])-m,Math.abs(B[0]-A[0])+m*2,Math.abs(A[1]-B[1])+m*2,m,INK,0);
+  disc(g,...A,r*.95,push?'#fff':INK,3); disc(g,...B,r*.95,push?INK:'#fff',3);
+  if(push) gasCan(g,A[0],A[1],r/62,1);
+  else{ g.save(); g.translate(B[0],B[1]+r*.1); g.scale(r/30,r/30); for(const [col,k] of [['#ff6a2b',1],['#ffd02e',.52]]) shape(g,col,k===1?3:0,p=>{p.moveTo(0,-23*k+4*(1-k)*3);p.bezierCurveTo(5*k,-8*k,18*k,-4*k,15*k,9*k+6*(1-k));p.bezierCurveTo(13*k,22*k,-13*k,22*k,-15*k,9*k+6*(1-k));p.bezierCurveTo(-17*k,0,-8*k,-4*k,0,-23*k+4*(1-k)*3);p.closePath();}); g.restore(); }
+  if(!up){ label(g,'SAVE',A[0],h-size*.75,size,push?'#cfd6e2':'#fff'); label(g,'PUSH',B[0],h-size*.75,size,push?'#ffe14a':'#cfd6e2'); }
+  const k=el.lastElementChild.style,q=r*2.3; k.width=k.height=q+'px'; k.left=A[0]-q/2+'px'; k.top=A[1]-q/2+'px'; el.style.setProperty('--dx',B[0]-A[0]+'px'); el.style.setProperty('--dy',B[1]-A[1]+'px');
 }
 function hornIcon(g,x,y,k){ g.save(); g.translate(x,y); g.scale(k,k); shape(g,'#ff5a4d',4.5,p=>p.arc(-26,0,14,0,TAU)); shape(g,'#fff',4.5,p=>{p.moveTo(-14,-7);p.lineTo(8,-8);p.quadraticCurveTo(20,-10,30,-24);p.lineTo(30,24);p.quadraticCurveTo(20,10,8,8);p.lineTo(-14,7);p.closePath();}); g.restore(); }
 
@@ -920,6 +975,7 @@ function syncUi(){
     show('go',st==='lights',{ready:G.lit>=3&&!p.ready,glow:G.lit>=3&&!p.ready,set:p.ready});
     for(const k in ACTS) show(k,calls,{on:c.call===k,off:c.mode!=='race',glow:tip===k}).setAttribute('aria-pressed',c.call===k);
     show('beep',st==='race'&&!calls);
+    show('shift',st==='race'&&!c.done,{push:c.push,glow:!!shiftTip(c)}).setAttribute('aria-pressed',c.push);
   }
 }
 /* one pad for each player; pads at the top are turned round to face the child sitting there */
@@ -927,13 +983,14 @@ function buildPads(){
   $('pads').innerHTML='';
   for(const p of G.pads){
     const e=p.el=document.createElement('div'),c=p.car; e.className='pad '+(G.corners?'seat s'+p.seat:'solo'); e.style.setProperty('--car',COLORS[c.paint][0]);
-    const b=(k,name)=>`<button class="${k==='me'?'me':'act '+k}" aria-label="${name}"><canvas></canvas></button>`;
-    e.innerHTML=b('me','Beep the horn')+'<div class="acts">'+b('go','Go')+b('tires','Pit for tires')+b('both','Pit for tires and gas')+b('gas','Pit for gas')+b('beep','Beep the horn')+'</div>';
+    const b=(k,name)=>`<button class="${k==='me'||k==='shift'?k:'act '+k}" aria-label="${name}"><canvas></canvas>${k==='shift'?'<i></i>':''}</button>`,me=b('me','Beep the horn'),gear=b('shift','Push');
+    e.innerHTML=(G.corners?'<div class="top">'+me+gear+'</div>':'')+'<div class="acts">'+b('go','Go')+b('tires','Pit for tires')+b('both','Pit for tires and gas')+b('gas','Pit for gas')+b('beep','Beep the horn')+(G.corners?'':gear)+'</div>';
     $('pads').append(e);
     const on=(k,fn)=>{ const el=e.querySelector('.'+k); tap(el,()=>{ if(G&&p.car===c&&G.pads.includes(p)){ fn(el); syncUi(); } }); };
     on('go',el=>{ if(!ready(p)){ anim(el,'nope'); sfx.poke(); } });
     for(const k in ACTS) on(k,()=>callPit(c,k));
-    const beep=el=>{ anim(el,'bump'); c.hop=1; sfx.honk(c.num); }; on('beep',beep); on('me',beep);
+    const beep=el=>{ anim(el,'bump'); c.hop=1; sfx.honk(c.num); }; on('beep',beep); if(G.corners) on('me',beep);
+    on('shift',()=>shift(c));
   }
 }
 function anim(id,c){ const e=typeof id==='string'?$(id):id; if(!e) return; e.classList.remove('bump','nope'); void e.offsetWidth; e.classList.add(c); setTimeout(()=>e.classList.remove(c),350); }
@@ -1056,7 +1113,7 @@ cv.addEventListener('pointerdown',e=>{
   best.hop=1; sfx.honk(best.num);
 });
 for(const n of ['pointerup','pointercancel','click']) addEventListener(n,initAudio);
-addEventListener('keydown',e=>{ if(!G) return; const w={t:'tires',g:'gas',b:'both'}[e.key.toLowerCase()]; if(w&&!G.multi){ callPit(lead(),w); syncUi(); } });
+addEventListener('keydown',e=>{ if(!G) return; const w={t:'tires',g:'gas',b:'both'}[e.key.toLowerCase()]; if(G.multi) return; if(w) callPit(lead(),w); else if(e.key.toLowerCase()==='p'&&!e.repeat) shift(lead()); syncUi(); });
 for(const n of ['contextmenu','gesturestart','selectstart','dragstart','dblclick']) document.addEventListener(n,e=>e.preventDefault());
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('visibilitychange',()=>{ paused=document.hidden; if(AC){ paused?AC.suspend().catch(()=>{}):AC.resume().catch(()=>{}); } });
@@ -1070,7 +1127,7 @@ function frame(now){
   if(G) for(let i=0;i<2;i++) if(G.state!=='finish') step(dt/2);
   draw(dt);
   if(G&&(G.state==='race'||G.state==='lights')&&(btnT-=dt)<0){ btnT=.12; drawButtons(); }
-  const key=!G?'m':[G.state,G.lit,...G.pads.map(p=>[p.ready,p.car.mode,p.car.call,canPit(p.car),advise(p.car)].join())].join('|');
+  const key=!G?'m':[G.state,G.lit,...G.pads.map(p=>[p.ready,p.car.mode,p.car.call,canPit(p.car),advise(p.car),p.car.push,shiftTip(p.car),!!p.car.done].join())].join('|');
   if(key!==uiKey){ uiKey=key; syncUi(); if(G&&(G.state==='race'||G.state==='lights')) drawButtons(); }
   engineSound();
 }
