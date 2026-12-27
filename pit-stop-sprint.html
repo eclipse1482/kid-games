@@ -41,7 +41,8 @@ canvas{display:block}
 .shift{width:176px;height:132px;border-radius:30px;background:#8fa3c4;box-shadow:0 7px 0 var(--ink);transition:background .2s}
 .shift.push{background:#e8542f}
 .shift i{position:absolute;border:4px solid var(--ink);border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 12%,transparent 13%),var(--car);box-shadow:0 5px 0 #0006;pointer-events:none;transition:transform .16s cubic-bezier(.3,1.5,.6,1)}
-.shift.push i{transform:translate(var(--dx),var(--dy))}
+.shift.push i{transform:translate(var(--dx),var(--dy));animation:rattle .22s linear infinite}
+@keyframes rattle{0%,100%{translate:0 0}20%{translate:-2px 1px}40%{translate:2px -1px}60%{translate:-1px -2px}80%{translate:1.5px 1.5px}}
 .pad.seat{flex-direction:column;width:168px;height:calc(50% - 16px)}
 .seat .top{flex:0 0 clamp(80px,13vh,104px);display:flex;gap:10px}
 .seat .shift{flex:1;width:auto;height:auto;min-width:0;border-width:5px;border-radius:24px;box-shadow:0 5px 0 var(--ink)}
@@ -143,7 +144,7 @@ h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-si
   .pad.solo{left:auto;top:80px;align-items:center;padding:4px calc(10px + var(--sar)) calc(8px + var(--sab)) 0}
   .solo .acts{flex-direction:column;gap:9px}.act,.shift{width:124px;height:clamp(64px,calc(25vh - 30px),92px);border-radius:24px;border-width:5px}.act.beep{width:124px;height:150px}#players,.zone{display:none}.bay{height:72px;border-width:4px}.bay.sel{border-color:var(--gold);background:#ffe48a}
 }
-@media (prefers-reduced-motion:reduce){.goBtn{animation:none}.toy,.shift i{transition:none}}
+@media (prefers-reduced-motion:reduce){.goBtn{animation:none}.toy,.shift i{transition:none}.shift.push i{animation:none}}
 </style>
 </head>
 <body>
@@ -555,14 +556,8 @@ function clearSide(c,o){ return !G.cars.some(q=>{ if(q===c||q.mode!=='race') ret
 
 /* --------------- when to push ---------------
    Pushing costs more than it gains, except with gas to spare at the end. Too soon, and the car runs dry
-   before the flag. Returns 'push' or 'save' when the shifter should move, or null to leave it alone. */
+   before the flag. The game gives no hint about it: working out when to push is the player's job. */
 const pushing=c=>c.push&&c.mode==='race'&&!c.done&&c.gas>0;
-function shiftTip(c){
-  if(c.mode!=='race'||c.done||c.gas<=0||G.free||G.state!=='race') return null;
-  const left=(G.len-c.d)/G.R.L,g=gasLaps(c);
-  if(c.push) return !c.call&&g<left*PUSH_GAS&&g>left?'save':null;      // easing off now still reaches the flag
-  return !c.call&&left<1.6&&g>left*PUSH_GAS+.12?'push':null;
-}
 /* rivals push for the flag too, some of them too soon, and now and then just to get past somebody */
 function rivalShift(c,dt){
   if((c.mood-=dt)>0) return;
@@ -976,7 +971,7 @@ function syncUi(){
     show('go',st==='lights',{ready:G.lit>=3&&!p.ready,glow:G.lit>=3&&!p.ready,set:p.ready});
     for(const k in ACTS) show(k,calls,{on:c.call===k,off:c.mode!=='race',glow:tip===k}).setAttribute('aria-pressed',c.call===k);
     show('beep',st==='race'&&!calls);
-    show('shift',st==='race'&&!c.done,{push:c.push,glow:!!shiftTip(c)}).setAttribute('aria-pressed',c.push);
+    show('shift',st==='race'&&!c.done,{push:c.push}).setAttribute('aria-pressed',c.push);
   }
 }
 /* one pad for each player; pads at the top are turned round to face the child sitting there */
@@ -1128,7 +1123,7 @@ function frame(now){
   if(G) for(let i=0;i<2;i++) if(G.state!=='finish') step(dt/2);
   draw(dt);
   if(G&&(G.state==='race'||G.state==='lights')&&(btnT-=dt)<0){ btnT=.12; drawButtons(); }
-  const key=!G?'m':[G.state,G.lit,...G.pads.map(p=>[p.ready,p.car.mode,p.car.call,canPit(p.car),advise(p.car),p.car.push,shiftTip(p.car),!!p.car.done].join())].join('|');
+  const key=!G?'m':[G.state,G.lit,...G.pads.map(p=>[p.ready,p.car.mode,p.car.call,canPit(p.car),advise(p.car),p.car.push,!!p.car.done].join())].join('|');
   if(key!==uiKey){ uiKey=key; syncUi(); if(G&&(G.state==='race'||G.state==='lights')) drawButtons(); }
   engineSound();
 }
