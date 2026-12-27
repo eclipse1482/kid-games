@@ -220,6 +220,7 @@ const CREW_LUCK=.5;                    // the most a crew can fumble at the star
 const BOX_WAIT=.035;                    // boxes nearer the exit get away first, so their crews start a moment later
 const PIT_ROAD=3, SPARE=.1;            // seconds lost driving through the pit, and laps of gas kept in hand
 const HALF=56, EDGE=36, CAR_L=66, CAR_W=33;
+const EXIT_X=768, EXIT_Y=583, EXIT_W=62; // the exit road: it runs straight on where the first corner bends away
 const PIT_O=92, BOX_O=132;             // pit lane and boxes, measured toward the infield
 
 const COLORS=[['#ef4444','#ffb3a8'],['#ffd02e','#fff3b0'],['#2f8bff','#a9d4ff'],['#a35bff','#dcc0ff'],['#ff8a1f','#ffd2a0'],['#2fcf6a','#b5f5c8'],
@@ -230,13 +231,13 @@ const STYLES=['formula','bug','truck','rocket'];
 const OVAL=[[82,558,150],[918,558,150],[918,82,190],[82,82,190]];
 const LAPS=[5,8,10,12,15,20,25,30];      // race lengths to pick from
 const TRACKS=[
-  {name:'Meadow',tires:12,tank:3.4,fact:'The inside of a turn is shorter.',pts:OVAL,board:[292,152,416,212],
+  {name:'Meadow',tires:12,tank:3.4,fact:'The inside of a turn is shorter.',pts:OVAL,board:[186,160,628,208],
    ground:'#7fd35f',mow:'#74c955',road:'#5d6475',pit:'#8a92a5',edge:'#fff'},
-  {name:'Desert',tires:9,tank:4.5,fact:'Hot roads wear tires out faster.',pts:[[82,558,150],[918,558,150],[918,82,140],[690,82,120],[590,168,120],[410,168,120],[310,82,120],[82,82,140]],board:[312,236,376,136],
+  {name:'Desert',tires:9,tank:4.5,fact:'Hot roads wear tires out faster.',pts:[[82,558,150],[918,558,150],[918,82,140],[690,82,120],[590,168,120],[410,168,120],[310,82,120],[82,82,140]],board:[186,236,628,136],
    ground:'#f3c878',mow:'#eebd68',road:'#7a6a6c',pit:'#a5938c',edge:'#fff'},
-  {name:'Moon',tires:18,tank:3.2,fact:'The moon has no gas stations. Yet!',pts:[[82,558,150],[918,558,150],[918,300,130],[600,82,170],[82,82,190]],board:[232,170,376,200],
+  {name:'Moon',tires:18,tank:3.2,fact:'The moon has no gas stations. Yet!',pts:[[82,558,150],[918,558,150],[918,300,130],[600,82,170],[82,82,190]],board:[186,192,448,180],
    ground:'#c4c1dd',mow:'#bbb8d6',road:'#6b6f96',pit:'#9296bd',edge:'#fff'},
-  {name:'Free drive',free:true,tires:9,tank:3.6,fact:'',pts:OVAL,board:[292,152,416,212],
+  {name:'Free drive',free:true,tires:9,tank:3.6,fact:'',pts:OVAL,board:[186,160,628,208],
    ground:'#6fcaa0',mow:'#64c096',road:'#5d5f7c',pit:'#8a8dab',edge:'#fff'}
 ];
 /* one small goal per race, picked so the child tries every kind of stop */
@@ -357,8 +358,8 @@ function buildTrack(T){
   }
   /* the pit lane runs beside the bottom straight, and laps are counted halfway along it */
   const near=X=>{ let b=0,bd=1e9; for(let i=0;i<N;i++){ const d=Math.abs(x[i]-X)+Math.abs(y[i]-558)*4; if(d<bd){bd=d;b=i;} } return b*L/N; };
-  const inn=near(222),out=near(778),fin=near(500);
-  return T.shape={N,L,x,y,nx,ny,k,o,inn,out,fin,box:[0,1,2,3].map(i=>inn+mod(near(352+i*98)-inn,L)),lane:mod(out-inn,L)};
+  const inn=near(222),out=near(778),fin=near(500),exit=near(EXIT_X-20);
+  return T.shape={N,L,x,y,nx,ny,k,o,inn,out,fin,exit,box:[0,1,2,3].map(i=>inn+mod(near(352+i*98)-inn,L)),lane:mod(out-inn,L)};
 }
 function at(R,s,o){
   const f=mod(s,R.L)/R.L*R.N,i=f|0,j=(i+1)%R.N,t=f-i,m=(a)=>a[i]+(a[j]-a[i])*t,nx=m(R.nx),ny=m(R.ny);
@@ -442,12 +443,14 @@ function step(dt){
   for(const c of G.cars) drive(c,dt);
   rank();
   if(G.nextGoal>0&&(G.nextGoal-=dt)<=0) setGoal();
-  if(G.state==='coast'&&(G.over+=dt)>1.8) showFinish();
+  if(G.state==='coast'&&(G.over+=dt)>1.8&&(G.over>5||G.cars.every(c=>!c.mine||c.mode==='out'))) showFinish();   // see the players' cars off first
 }
 function drive(c,dt){
   const R=G.R,s=pos(c);
   c.hop=Math.max(0,c.hop-dt*2.6); c.rolled=(c.rolled||0)+c.v*dt;
   if(c.mode==='box'){ service(c,dt); return; }
+  if(c.mode==='out') return;
+  if(c.mode==='leave'){ leave(c,dt); return; }
 
   /* how fast this car could go right now */
   let top=V0*c.skill*(1-TIRE_SLOW*(1-c.tire)),goal;
@@ -463,9 +466,10 @@ function drive(c,dt){
   const push=pushing(c); if(push) top*=1+PUSH_UP;
   c.wind=lerp(c.wind,draft?1:0,1-Math.pow(.02,dt));                    // the streaks fade in and out
   if(c.gas<=0) top*=EMPTY;
-  if(c.done) top*=.7;
+  if(c.done) top=V0*.9;                                                 // the race is over for this car, so it heads for the exit
 
   if(c.mode==='lane'){
+    if(c.done) c.served=true;
     let p=mod(s-R.inn,R.L); if(p>R.L-60) p-=R.L; const b=mod(R.box[c.num-1]-R.inn,R.L),d=b-p;
     top=Math.min(top,PIT_V);
     if(!c.served){
@@ -477,12 +481,13 @@ function drive(c,dt){
     for(const o of G.cars) if(o!==c&&o.mode==='lane'){ const g=o.d-c.d,q=mod(g,R.L); if(q>0&&q<CAR_L+10&&Math.abs(o.o-c.o)<26) top=Math.min(top,o.v*.9); }
     if(p>R.lane&&p<R.lane+200){ c.mode='race'; c.served=false; }
   }else{
+    if(c.done&&mod(s-R.exit,R.L)<90){ const p=spot(c); c.mode='leave'; c.x=p.x; c.y=p.y; return; }
     const e=toPit(c);
     if(!c.mine&&e<260&&!c.call&&!c.asked){ c.asked=true; rivalCall(c); }
     if(e>400) c.asked=false;
     if(c.call&&canPitNow(c)&&e<c.v*dt*1.5+2){ c.mode='lane'; c.served=false; if(c.mine) sfx.brake(); goal=PIT_O; }
     else{
-      goal=line(R,s+18);
+      goal=c.done?558-EXIT_Y:line(R,s+18);
       top=traffic(c,s,top,g=>goal=g,goal);
     }
   }
@@ -535,7 +540,7 @@ function advise(c){
 function traffic(c,s,top,set,goal){
   const R=G.R; let lo=-EDGE,hi=EDGE,limit=top;
   for(const o of G.cars){
-    if(o===c||o.mode==='box'||o.mode==='lane'&&o.o>EDGE+16) continue;
+    if(o===c||o.mode!=='race'&&!(o.mode==='lane'&&o.o<=EDGE+16)&&!(o.mode==='leave'&&c.done)) continue;
     let g=mod(o.d-c.d,R.L); if(g>R.L/2) g-=R.L;
     if(g<-CAR_L-6||g>175) continue;
     const lat=o.o-c.o;
@@ -566,6 +571,15 @@ function rivalShift(c,dt){
   const left=(G.len-c.d)/G.R.L,g=gasLaps(c);
   if(!G.free&&left<1.6&&!c.call){ c.mood=.4; c.push=g>left*PUSH_GAS+.12-c.slip*rnd(0,.06); return; }
   c.push=!c.push&&!c.call&&c.gas>.45&&c.wind>.5&&Math.random()<.3; c.mood=c.push?rnd(.8,1.6):rnd(2,5);
+}
+/* a finished car drives straight on where the track turns, down the exit road and out of the picture.
+   The road is one car wide, so whoever is in front goes first and the others slot in behind. */
+function leave(c,dt){
+  let top=V0*.9,first=true;
+  for(const o of G.cars) if(o!==c&&o.mode==='leave'){ const g=o.x-c.x; if((g>0||g===0&&o.num<c.num)&&g<CAR_L+14){ top=Math.min(top,o.v*.55); first=false; } }
+  c.v+=clamp(top-c.v,-BRAKE*dt,ACCEL*dt);
+  const want=first?clamp((EXIT_Y-c.y)*2.4,-c.v*.4,c.v*.4):0; c.side=lerp(c.side,want,1-Math.pow(.0004,dt)); c.x+=c.v*dt; c.y+=c.side*dt; c.d+=c.v*dt; c.o=558-c.y;
+  const p=scr(c.x,c.y); if(p.x>V.w+70||p.y<-70){ c.mode='out'; c.v=0; }
 }
 function rivalCall(c){ if(canPitNow(c)) c.call=c.gas<=0?'both':chief(c,c.slip); }
 function arrive(c){
@@ -665,6 +679,9 @@ function drawMap(g,T,ti,view,plain){
   else if(ti===2) for(let i=0;i<70;i++){ const x=r()*1500-250,y=r()*1300-300; g.beginPath(); g.arc(x,y,6+r()*20,0,TAU); g.fill(); }
   else for(let i=-9;i<22;i+=2) g.fillRect(i*70,-900,70,2600);
   g.lineJoin=g.lineCap='round';
+  /* the exit road for cars that have finished */
+  const way=(col,w,x)=>{ g.lineCap='butt'; g.beginPath(); g.moveTo(EXIT_X,EXIT_Y); g.lineTo(x,EXIT_Y); g.strokeStyle=col; g.lineWidth=w; g.stroke(); g.lineCap='round'; };
+  if(!plain){ way(INK,EXIT_W+10,2000); way(T.road,EXIT_W,2000); }
   /* road: outline, kerbs, asphalt, and rubber worn into the racing line */
   trackPath(g,R,0); g.strokeStyle=INK; g.lineWidth=HALF*2+24; g.stroke(); g.strokeStyle='#fff'; g.lineWidth=HALF*2+15; g.stroke();
   g.lineCap='butt'; const dash=R.L/Math.round(R.L/44)/2; g.setLineDash([dash,dash]); g.strokeStyle='#ef4444'; g.stroke(); g.setLineDash([]); g.lineCap='round';
@@ -678,13 +695,17 @@ function drawMap(g,T,ti,view,plain){
   g.save(); g.beginPath(); const e=at(R,R.fin,0); g.rect(e.x-420,e.y-HALF,840,HALF*2); g.clip(); trackPath(g,R,0); g.strokeStyle=T.road; g.lineWidth=HALF*2; g.stroke();
   g.beginPath(); for(let i=0;i<R.N;i++) g[i?'lineTo':'moveTo'](R.x[i]+R.nx[i]*R.o[i],R.y[i]+R.ny[i]*R.o[i]); g.closePath(); g.strokeStyle='#00000018'; g.lineWidth=34; g.stroke(); g.restore();
   for(let i=0;i<4;i++){ const b=at(R,R.box[i],BOX_O),col=COLORS[save.paint[i]][0]; box(g,b.x-44,b.y-22,88,44,9,col,0); g.fillStyle='#ffffff66'; g.fill(); g.lineWidth=4; g.strokeStyle='#fff'; g.stroke(); }
+  if(!plain){                                                          // open the kerb where the exit road leaves
+    way(T.road,EXIT_W,EXIT_X+170);
+    for(const x of [872,902]) shape(g,'#ffffffb0',0,p=>{p.moveTo(x-9,EXIT_Y-15);p.lineTo(x+1,EXIT_Y-15);p.lineTo(x+14,EXIT_Y);p.lineTo(x+1,EXIT_Y+15);p.lineTo(x-9,EXIT_Y+15);p.lineTo(x+4,EXIT_Y);p.closePath();});
+  }
   /* start line */
   const f=at(R,R.fin,0); for(let i=0;i<14;i++) for(let j=0;j<3;j++){ g.fillStyle=(i+j)%2?'#fff':INK; g.fillRect(f.x-12+j*8,f.y-HALF+i*8,8,8); }
   if(plain) return;
   const [bx,by,bw,bh]=T.board,placed=[];
   const free=(x,y,q)=>{
     if(x+q>bx-14&&x-q<bx+bw+14&&y+q>by-14&&y-q<by+bh+14) return false;
-    if(y+q>372&&y-q<520&&x+q>150&&x-q<850) return false;
+    if(y+q>372&&y-q<520&&x+q>150&&x-q<850||x+q>EXIT_X&&Math.abs(y-EXIT_Y)<EXIT_W/2+12+q) return false;
     for(let i=0;i<R.N;i+=6) if(Math.hypot(R.x[i]-x,R.y[i]-y)<HALF+18+q) return false;
     return placed.every(p=>Math.hypot(p[0]-x,p[1]-y)>p[2]+q);
   };
@@ -790,7 +811,7 @@ function drawArrow(g,x,y,k,c){ shape(g,c,4.5,p=>{p.moveTo(x-16*k,y-12*k);p.lineT
    DRAW
    ============================================================ */
 const calm=matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-const spot=c=>{ const p=at(G.R,pos(c),c.o); p.a-=c.yaw; return p; };
+const spot=c=>{ if(c.mode==='leave'||c.mode==='out') return {x:c.x,y:c.y,a:Math.atan2(c.side,Math.max(60,c.v))}; const p=at(G.R,pos(c),c.o); p.a-=c.yaw; return p; };
 function draw(dt){
   const g=cx; g.setTransform(1,0,0,1,0,0); g.drawImage(background(),0,0);
   if(!G){ g.fillStyle='#ffffff66'; g.fillRect(0,0,cv.width,cv.height); return; }
@@ -806,6 +827,7 @@ function draw(dt){
     g.save(); g.translate(b.x,b.y-28); g.scale(.62,.62); for(let i=0;i<3;i++) crewMan(g,-34+i*34,0,Math.PI/2+j,col,soon?1:0); g.restore(); }
   const q=CAR_L/100;
   for(const c of G.cars.slice().sort((a,b)=>(a.mode==='race')-(b.mode==='race'))){
+    if(c.mode==='out') continue;
     const p=spot(c); if(G.state==='lights') p.x+=Math.sin(G.t*40+c.num)*.5;
     g.save(); g.translate(p.x,p.y); g.rotate(p.a); g.scale(q,q);
     const up=Math.sin(c.hop*Math.PI)*.2; if(up>0) g.scale(1+up,1+up);
@@ -871,8 +893,13 @@ function drawPop(g,p,dt,z){
 
 /* --------------- the big screen in the middle --------------- */
 function flagIcon(g,x,y,k){ g.fillStyle=INK; g.fillRect(x,y-20*k,4.5*k,42*k); for(let i=0;i<4;i++) for(let j=0;j<3;j++){ g.fillStyle=(i+j)%2?'#fff':INK; g.fillRect(x+4*k+i*8*k,y-20*k+j*8*k,8*k+.4,8*k+.4); } g.strokeStyle=INK; g.lineWidth=3*k; g.strokeRect(x+4*k,y-20*k,32*k,24*k); }
+/* In a one-player race the board shows the crew at work during a stop. Otherwise it lists every car
+   in order, with its place, tires, gas and lap. */
+let sheet=null;
 function drawBoard(g){
-  const [bx,by,bw,bh]=G.T.board,a=scr(bx,by),b=scr(bx+bw,by+bh),x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),h=Math.abs(a.y-b.y),show=G.show&&G.show.mode==='box'?G.show:null,wide=w>h;
+  let [bx,by,bw,bh]=G.T.board; if(V.tall){ bw-=48; bx+=48; }            // turned on its side, the goal sign goes below the board
+  const a=scr(bx,by),b=scr(bx+bw,by+bh),x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),h=Math.abs(a.y-b.y),show=!G.multi&&G.show&&G.show.mode==='box'?G.show:null,wide=w>h;
+  const sign=V.tall?scr(190,425):scr(222,411); goalInfo(g,sign.x,sign.y,V.s,130*V.s);
   g.fillStyle='#1c183040'; g.beginPath(); rr(g,x+5,y+8,w,h,22); g.fill();
   box(g,x,y,w,h,22,'#39405a',6);
   box(g,x+9,y+9,w-18,h-18,14,show?TRACKS[G.ti].pit:'#e9f4ff',3);
@@ -883,18 +910,34 @@ function drawBoard(g){
   }else if(show){
     const k=wide?Math.min((w-20)/182,(h-20)/118):Math.min((h-20)/182,(w-20)/118); g.translate(mx,my); if(!wide) g.rotate(-Math.PI/2); g.scale(k,k); g.translate(24,0);
     box(g,-58,-38,122,76,12,COLORS[show.paint][0],0); g.fillStyle='#ffffff77'; g.fill(); g.lineWidth=4; g.strokeStyle='#fff'; g.stroke(); drawBox(g,show,wide?0:Math.PI/2);
-  }else if(wide){
-    const lw=w*.34; lapInfo(g,x+lw/2+10,y+h*.3,Math.min(1.25,h/150,lw/148)); goalInfo(g,x+lw/2+10,y+h*.7,Math.min(1.1,h/165,(lw-14)/124),lw-14);
-    const cw=(w-lw-26)/4; G.order.forEach((c,i)=>{ const X=x+lw+12+cw*(i+.5),mine=c.mine&&G.n<4; if(mine) box(g,X-cw/2+3,y+17,cw-6,h-34,12,'#ffe48a',0); const k=Math.min(cw/76,(h*.5)/112); g.save(); g.translate(X,y+h*.4); g.rotate(-Math.PI/2); g.scale(k,k); drawTop(g,{style:c.style,paint:c.paint},{flat:1}); g.restore(); disc(g,X,y+h*.79,Math.min(18,cw*.33),badgeCol(i+1),4); label(g,String(i+1),X,y+h*.79+1,Math.min(21,cw*.4),'#fff'); });
   }else{
-    const k=w/193; lapInfo(g,mx,y+h*.105,k); goalInfo(g,mx,y+h*.9,k*.95,w-34);
-    const ch=h*.68/4; G.order.forEach((c,i)=>{ const Y=y+h*.175+ch*(i+.5); if(c.mine&&G.n<4) box(g,x+15,Y-ch/2+2,w-30,ch-4,12,'#ffe48a',0); disc(g,x+42*k,Y,18*k,badgeCol(i+1),4); label(g,String(i+1),x+42*k,Y+1,21*k,'#fff'); const q=Math.min(.95*k,ch/58); g.save(); g.translate(x+w*.64,Y); g.scale(q,q); drawTop(g,{style:c.style,paint:c.paint},{flat:1}); g.restore(); });
+    /* drawn on a sheet of its own, and only again when something on it changes */
+    const W=w-20,H=h-20,key=[W,H,V.dpr,...G.order.map(c=>[c.num,c.paint,level(tireNow(c)),level(c.gas),lapOf(c),!!c.done])].join();
+    if(!sheet||sheet.key!==key){
+      if(!sheet) sheet=document.createElement('canvas');
+      sheet.width=Math.ceil(W*V.dpr); sheet.height=Math.ceil(H*V.dpr); sheet.key=key;
+      const q=sheet.getContext('2d'); q.setTransform(V.dpr,0,0,V.dpr,0,0); q.lineJoin='round';
+      G.order.forEach((c,i)=>wide?carInfo(q,c,i,W/4*i,0,W/4,H):carInfo(q,c,i,0,H/4*i,W,H/4));
+    }
+    g.drawImage(sheet,x+10,y+10,sheet.width/V.dpr,sheet.height/V.dpr);
   }
   g.restore();
 }
-function lapInfo(g,x,y,k){
-  const lead=G.cars.filter(c=>c.mine).reduce((a,c)=>Math.max(a,c.d),0),n=Math.max(1,Math.floor(lead/G.R.L)+1);
-  const t=G.free?String(n):Math.min(n,G.laps)+'/'+G.laps; flagIcon(g,x-52*k,y,k); label(g,t,x+24*k,y+1,31*k,'#fff');
+const level=v=>Math.ceil(v*24)/24, lapOf=c=>c.done?c.laps:Math.max(1,Math.floor(c.d/G.R.L)+1);
+const tireNow=c=>c.sv&&c.sv.tires?lerp(c.sv.t0,1,clamp(c.sv.t/c.sv.tires,0,1)):c.tire;
+/* one car on the board: place and car on top, then tires, gas and lap */
+function carInfo(g,c,i,x,y,w,h){
+  if(c.mine&&G.n<4) box(g,x+3,y+3,w-6,h-6,11,'#ffe48a',0);
+  if(i){ g.strokeStyle='#1c183026'; g.lineWidth=3; g.beginPath(); if(x){ g.moveTo(x,y+10); g.lineTo(x,y+h-10); } else{ g.moveTo(x+10,y); g.lineTo(x+w-10,y); } g.stroke(); }
+  const rows=h>w*1.12?3:2,rh=(h-8)/rows,Y=n=>y+4+rh*(n+.5),mid=x+w/2;
+  const br=Math.min(17,rh*.4,w*.15),k=Math.min((w-br*2-16)/118,rh/62,1.25),span=br*2+6+112*k,left=mid-span/2;
+  disc(g,left+br,Y(0),br,badgeCol(i+1),3.5); label(g,String(i+1),left+br,Y(0)+1,br*1.2,'#fff');
+  g.save(); g.translate(left+br*2+6+56*k,Y(0)); g.scale(k,k); drawTop(g,{style:c.style,paint:c.paint},{flat:1}); g.restore();
+  const text=G.free?String(lapOf(c)):lapOf(c)+'/'+G.laps,size=clamp(rh*.52,18,26),T=level(tireNow(c)),F=level(c.gas);
+  const icon=(X,yy,R)=>{ gauge(g,X-R*1.2,yy,R*.92,T); wheelIcon(g,X-R*1.2,yy,R*.5,T); gasCan(g,X+R*1.15,yy,R/40,F); };
+  if(c.done){ const q=Math.min(rh/46,w/130); flagIcon(g,mid,Y(1),q); if(rows===3) label(g,text,mid,Y(2),size,'#fff'); return; }
+  if(rows===3){ icon(mid,Y(1),Math.min(rh*.42,w*.2)); label(g,text,mid,Y(2),size,'#fff'); return; }
+  const tw=text.length*size*.6+8,R=Math.min(rh*.42,(w-tw-10)/4.7),all=R*4.6+tw; icon(mid-all/2+R*2.3,Y(1),R); label(g,text,mid+all/2-tw/2,Y(1)+1,size,'#fff');
 }
 function goalInfo(g,x,y,k,w){
   const q=G.goal,z=k*(1+Math.sin(clamp(G.boardPop||0,0,1)*Math.PI)*.18); g.save(); g.translate(x,y); g.scale(z,z);
@@ -968,7 +1011,7 @@ function syncUi(){
   vis('menu',st==='menu'); vis('finish',st==='finish'); vis('garage',!!G); vis('pads',play); document.body.classList.toggle('multi',play&&G.corners);
   if(!play) return;
   for(const p of G.pads){
-    if(!p.el) continue; const c=p.car,calls=st==='race'&&(c.mode!=='race'||canPit(c)),tip=st==='race'?advise(c):null;
+    if(!p.el) continue; const c=p.car,calls=st==='race'&&!c.done&&(c.mode!=='race'||canPit(c)),tip=st==='race'?advise(c):null;
     const show=(k,on,flags)=>{ const b=p.el.querySelector('.'+k); b.classList.toggle('hide',!on); for(const f in flags) b.classList.toggle(f,!!flags[f]); return b; };
     show('go',st==='lights',{ready:G.lit>=3&&!p.ready,glow:G.lit>=3&&!p.ready,set:p.ready});
     for(const k in ACTS) show(k,calls,{on:c.call===k,off:c.mode!=='race',glow:tip===k}).setAttribute('aria-pressed',c.call===k);
@@ -1106,7 +1149,7 @@ cv.addEventListener('pointerdown',e=>{
   e.preventDefault(); initAudio(); if(!G||e.button) return;
   const x=e.clientX,y=e.clientY;
   if(G.state==='finish'){ sfx.star(); for(let i=0;i<8;i++) G.conf.push({x:x+rnd(-60,60),y:y+rnd(-60,40),v:rnd(130,270),r:rnd(6,12),c:pick(COLORS)[0],p:rnd(0,6)}); G.conf=G.conf.slice(-140); return; }
-  let best=null,bd=72; for(const c of G.cars){ const p=spot(c),s=scr(p.x,p.y),d=Math.hypot(s.x-x,s.y-y)-(c.mine?14:0); if(d<bd){ bd=d; best=c; } }
+  let best=null,bd=72; for(const c of G.cars){ if(c.mode==='out') continue; const p=spot(c),s=scr(p.x,p.y),d=Math.hypot(s.x-x,s.y-y)-(c.mine?14:0); if(d<bd){ bd=d; best=c; } }
   if(!best){ sfx.poke(); const m=V.tall?{x:1000-(y-V.y0)/V.s,y:(x-V.x0)/V.s}:{x:(x-V.x0)/V.s,y:(y-V.y0)/V.s}; for(let i=0;i<5;i++) G.parts.push({x:m.x,y:m.y,vx:rnd(-70,70),vy:rnd(-70,70),t:0,life:.5,r:6,c:'#ffd02e'}); return; }
   best.hop=1; sfx.honk(best.num);
 });
