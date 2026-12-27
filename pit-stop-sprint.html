@@ -206,7 +206,8 @@ const ease=t=>t*t*(3-2*t), TAU=Math.PI*2, INK='#1c1830';
    ============================================================ */
 const V0=285;                          // top speed on fresh tires
 const TIRE_SLOW=.32, EMPTY=.34;        // speed lost on a worn-out set, speed left on an empty tank
-const DRAFT=320, DRAFT_UP=.05, DRAFT_GAS=.2, PUSH_UP=.12, PUSH_GAS=2, PUSH_TIRE=2;   // how far back a slipstream reaches, the speed it adds and the gas it saves
+const DRAFT=320, DRAFT_UP=.05, DRAFT_GAS=.2;   // how far back a slipstream reaches, the speed it adds and the gas it saves
+const PUSH_UP=.12, PUSH_GAS=2, PUSH_TIRE=2;    // pushing: the speed it adds, and how many times the gas and tires it uses
 /* No two sets of tires wear alike and no two tanks burn alike, so players who make the same calls
    still get a different winner each race. The buttons show it happening. Good calls matter more. */
 const TIRE_LUCK=.4, GAS_LUCK=.06, luck=n=>rnd(1-n,1+n);
