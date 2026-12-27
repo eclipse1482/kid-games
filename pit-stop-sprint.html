@@ -201,8 +201,9 @@ const ease=t=>t*t*(3-2*t), TAU=Math.PI*2, INK='#1c1830';
    Tires slow a car a little more every lap. Gas does nothing until it runs out, then the
    car crawls. The crew does both jobs at once, so a stop takes as long as its slower job.
    Tires always take the same time. Gas takes longer the emptier the tank, so topping up a
-   half-full tank is much quicker than changing tires, and tires far outlast a tank. That makes
-   gas, tires and both each the best call at some point. Every track has its own mix:
+   half-full tank is much quicker than changing tires. Every new set outlasts a full tank, even an
+   unlucky set on a car that drafts all the way, so gas and both take turns as the best call.
+   Tires alone is for a car that has worn its set and still has gas. Every track has its own mix:
    tires (laps until a set is worn out), tank (laps of gas) and fill (seconds to fill it from empty).
    ============================================================ */
 const V0=285;                          // top speed on fresh tires
@@ -230,7 +231,7 @@ const LAPS=[5,8,10,12,15,20,25,30];      // race lengths to pick from
 const TRACKS=[
   {name:'Meadow',tires:12,tank:3.4,fill:3,fact:'The inside of a turn is shorter.',pts:OVAL,board:[292,152,416,212],
    ground:'#7fd35f',mow:'#74c955',road:'#5d6475',pit:'#8a92a5',edge:'#fff'},
-  {name:'Desert',tires:4.5,tank:8,fill:14,fact:'Hot roads wear tires out faster.',pts:[[82,558,150],[918,558,150],[918,82,140],[690,82,120],[590,168,120],[410,168,120],[310,82,120],[82,82,140]],board:[312,236,376,136],
+  {name:'Desert',tires:9,tank:4.5,fill:3,fact:'Hot roads wear tires out faster.',pts:[[82,558,150],[918,558,150],[918,82,140],[690,82,120],[590,168,120],[410,168,120],[310,82,120],[82,82,140]],board:[312,236,376,136],
    ground:'#f3c878',mow:'#eebd68',road:'#7a6a6c',pit:'#a5938c',edge:'#fff'},
   {name:'Moon',tires:18,tank:3.2,fill:3,fact:'The moon has no gas stations. Yet!',pts:[[82,558,150],[918,558,150],[918,300,130],[600,82,170],[82,82,190]],board:[232,170,376,200],
    ground:'#c4c1dd',mow:'#bbb8d6',road:'#6b6f96',pit:'#9296bd',edge:'#fff'},
@@ -1113,6 +1114,16 @@ addEventListener('keydown',e=>{ if(!G) return; const w={t:'tires',g:'gas',b:'bot
 for(const n of ['contextmenu','gesturestart','selectstart','dragstart','dblclick']) document.addEventListener(n,e=>e.preventDefault());
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('visibilitychange',()=>{ paused=document.hidden; if(AC){ paused?AC.suspend().catch(()=>{}):AC.resume().catch(()=>{}); } });
+/* Keep the screen on: nobody touches the glass while the cars drive. The browser lets go whenever the page
+   is hidden, so ask again on the way back, and at a touch in case it said no before. */
+let awake=null,asking=false;
+async function stayAwake(){
+  if(awake||asking||document.hidden||!navigator.wakeLock) return;
+  asking=true;
+  try{ const lock=awake=await navigator.wakeLock.request('screen'); lock.addEventListener('release',()=>{ if(awake===lock) awake=null; }); }catch(e){}
+  asking=false;
+}
+stayAwake(); addEventListener('pointerdown',stayAwake,true); document.addEventListener('visibilitychange',stayAwake);
 addEventListener('pagehide',()=>{ if(AC) AC.suspend().catch(()=>{}); });
 addEventListener('resize',resize); addEventListener('orientationchange',()=>setTimeout(resize,150));
 
