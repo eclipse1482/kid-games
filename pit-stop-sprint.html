@@ -22,7 +22,7 @@ canvas{display:block}
 #cornerL{left:calc(10px + var(--sal))}#cornerR{right:calc(10px + var(--sar));flex-direction:row-reverse}
 .mini{width:72px;height:72px;border-radius:22px;border:5px solid var(--ink);background:#fff;display:grid;place-items:center;
   box-shadow:0 5px 0 var(--ink);color:var(--ink);text-decoration:none}
-.mini:active,.act:active,.me:active,.seatBtn:active{transform:translateY(4px)}
+.mini:active,.act:active,.me:active{transform:translateY(4px)}
 .mini svg{width:42px;height:42px;display:block}
 
 /* pit calls: one wide pad along the bottom, or one pad in each player's corner */
@@ -55,40 +55,47 @@ body.multi #cornerR{top:auto;bottom:calc(12px + var(--sab))}
 .nope{animation:nope .35s}
 @keyframes nope{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 
-/* start screen */
+/* start screen: laid out like the table, with a corner for each player and the spare cars parked in the middle */
 #menu{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;
-  padding:calc(12px + var(--sat)) calc(20px + var(--sar)) calc(16px + var(--sab)) calc(20px + var(--sal))}
-h1{margin:0;font-size:clamp(28px,7vmin,66px);line-height:1;color:var(--gold);letter-spacing:1px;text-align:center;white-space:nowrap;
+  padding:calc(92px + var(--sat)) calc(238px + var(--sar)) calc(14px + var(--sab)) calc(238px + var(--sal))}
+h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-size:clamp(28px,6.6vmin,56px);line-height:1;color:var(--gold);letter-spacing:1px;text-align:center;white-space:nowrap;
   -webkit-text-stroke:10px var(--ink);paint-order:stroke fill;padding:0 90px}
-.row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:min(1080px,100%)}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(860px,100%)}
 .pick{position:relative;border:6px solid var(--ink);border-radius:28px;background:#fff;box-shadow:0 6px 0 var(--ink);overflow:hidden;min-height:100px}
 .pick canvas{width:100%;height:100%;display:block}
-.cars .pick{height:clamp(100px,20vh,170px)}
-.tracks .pick{height:clamp(100px,26vh,220px)}
+.tracks .pick{height:clamp(120px,24vh,200px)}
 .pick.sel{border-color:var(--gold);box-shadow:0 0 0 5px var(--ink),0 9px 0 5px var(--ink);transform:translateY(-4px)}
 .pick span{position:absolute;left:0;right:0;bottom:6px;font-size:clamp(18px,2.8vmin,25px);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
-#menuFoot{display:flex;align-items:center;justify-content:center;gap:22px;width:100%}
-.sq{width:116px;height:116px;border-radius:34px;border:6px solid var(--ink);background:#fff;box-shadow:0 7px 0 var(--ink);display:grid;place-items:center;overflow:hidden}
+.bay{height:clamp(96px,16vh,130px);border:5px solid #fff;border-radius:22px;background:#6b7284;box-shadow:0 0 0 5px var(--ink)}
+.zone{position:absolute;width:212px;height:calc(50% - 60px);border:6px dashed #fff;border-radius:34px;background:#1c183055;color:#fff}
+.zone svg{width:76px;height:76px;opacity:.9}
+.zone.full{border-style:solid;border-color:var(--ink);background:var(--car)}.zone.full svg{display:none}
+.zone.sel{border-color:var(--gold);box-shadow:0 0 0 5px var(--ink)}.zone.over{background:var(--gold)}
+#zone0,#zone2{left:calc(12px + var(--sal))}#zone1,#zone3{right:calc(12px + var(--sar))}
+#zone0,#zone1{bottom:calc(14px + var(--sab))}#zone2,#zone3{top:calc(96px + var(--sat))}
+.toy{position:absolute;left:0;top:0;width:200px;height:118px;border:0;background:none;touch-action:none;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.toy.still{transition:none}.toy.drag{transition:none;z-index:2}
+.toy canvas{width:100%;height:100%;pointer-events:none}
+.toy.hop canvas{animation:hop .4s}@keyframes hop{40%{transform:scale(1.16)}}
+#menuFoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;width:100%}
+#menuFoot i{flex-basis:100%;height:0}
+.sq{width:104px;height:104px;border-radius:30px;border:6px solid var(--ink);background:#fff;box-shadow:0 7px 0 var(--ink);display:grid;place-items:center;overflow:hidden}
 .sq:active{transform:translateY(4px)}
 #paint svg{width:78px;height:78px}
-#players{display:grid;grid-template:22px 137px/137px 173px;gap:4px 12px;padding:6px 11px 10px;border:6px solid var(--ink);border-radius:26px;background:#39405a;box-shadow:0 7px 0 var(--ink)}
-#players b{grid-column:1/-1;font-size:18px;line-height:22px;color:#fff;text-align:center}
-#count,#seats{display:grid;gap:5px}#count{grid-template:repeat(2,66px)/repeat(2,66px)}#seats{grid-template:repeat(2,66px)/repeat(2,84px)}
-#seats.alone{opacity:.3;pointer-events:none}
-#count button{border:4px solid var(--ink);border-radius:15px;background:#fff;font-size:38px;line-height:1}
+#players{padding:4px 9px 9px;border:6px solid var(--ink);border-radius:26px;background:#39405a;box-shadow:0 7px 0 var(--ink)}
+#players b{display:block;font-size:18px;line-height:22px;color:#fff;text-align:center}
+#count{display:flex;gap:5px}
+#count button{width:64px;height:64px;border:4px solid var(--ink);border-radius:15px;background:#fff;font-size:38px;line-height:1}
 #count button.sel{background:var(--gold);box-shadow:inset 0 0 0 4px #fff}#count button:active{transform:translateY(4px)}
-.seatBtn{border:4px solid var(--ink);border-radius:15px;background:#7d879d;overflow:hidden}
-.seatBtn canvas{width:100%;height:100%;pointer-events:none}
-.seatBtn.in{background:#fff}.seatBtn.sel{background:#ffe48a;border-color:var(--gold)}
-#laps{display:grid;grid-template-rows:64px 34px 64px;width:92px;border:6px solid var(--ink);border-radius:26px;background:#39405a;box-shadow:0 7px 0 var(--ink);overflow:hidden;text-align:center}
+#laps{display:grid;grid-template-columns:64px 76px 64px;height:104px;border:6px solid var(--ink);border-radius:26px;background:#39405a;box-shadow:0 7px 0 var(--ink);overflow:hidden;text-align:center}
 #laps button{border:0;background:var(--gold);font-size:44px;line-height:1}#laps button:active{filter:brightness(.88)}#laps button:disabled{background:#7d879d}
 #laps canvas{width:100%;height:100%}
-.goBtn{min-width:min(310px,38vw);height:126px;padding:0 30px;border-radius:44px;border:7px solid var(--ink);background:var(--go);box-shadow:0 8px 0 var(--ink);
+.goBtn{min-width:min(310px,38vw);height:112px;padding:0 30px;border-radius:44px;border:7px solid var(--ink);background:var(--go);box-shadow:0 8px 0 var(--ink);
   color:#fff;font-size:62px;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;display:flex;align-items:center;justify-content:center;gap:16px;animation:breathe 1s ease-in-out infinite alternate}
 .goBtn svg{width:62px;height:62px}
 @keyframes breathe{to{transform:scale(1.05)}}
-#total{width:100px;display:flex;flex-direction:column;align-items:center;font-size:32px;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
-#total svg{width:70px;height:70px}
+#total{width:80px;display:flex;flex-direction:column;align-items:center;font-size:32px;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+#total svg{width:62px;height:62px}
 
 /* finish */
 #finish{position:absolute;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
@@ -110,24 +117,25 @@ h1{margin:0;font-size:clamp(28px,7vmin,66px);line-height:1;color:var(--gold);let
   .pad.seat{width:calc(50% - 56px);height:var(--ph,250px)}.seat .acts{flex-direction:row}.seat .me{flex-basis:76px}
 }
 @media (orientation:portrait) and (min-width:600px){
-  .row{grid-template-columns:repeat(2,1fr);width:min(700px,100%)}
-  .cars .pick{height:14vh}.tracks .pick{height:18vh}
+  #menu{padding:calc(278px + var(--sat)) calc(16px + var(--sar)) calc(200px + var(--sab)) calc(16px + var(--sal))}
+  .tracks{grid-template-columns:repeat(2,1fr);width:min(640px,100%)}.tracks .pick{height:12.6vh}.bay{height:110px}
+  .zone{width:calc(50% - 20px);height:172px}
   .solo .act{width:236px;height:158px}
-  #menu{padding-left:calc(12px + var(--sal));padding-right:calc(12px + var(--sar))}#menuFoot{gap:10px}.sq{width:92px}.goBtn{min-width:168px;padding:0 10px;font-size:54px}.goBtn svg{display:none}#total{width:60px}
 }
 @media (max-width:599px){
-  .row{grid-template-columns:repeat(2,1fr);gap:8px}h1{margin-top:4px;font-size:26px;white-space:normal;-webkit-text-stroke-width:7px}.pick{height:100px!important;border-width:4px}
-  .mini{width:64px;height:64px}#menuFoot{gap:8px}.sq,.goBtn{height:100px}.sq{width:92px;border-radius:26px}.goBtn{font-size:36px;min-width:110px;padding:0 14px}.goBtn svg{display:none}#total{width:60px}
-  .act{width:calc(33vw - 14px);height:104px;border-radius:26px}.act.beep{width:70vw}.acts{gap:8px}#players{display:none}#laps{width:70px}
+  #menu{padding:calc(88px + var(--sat)) 12px calc(12px + var(--sab))}.row{gap:8px}.tracks{grid-template-columns:repeat(2,1fr)}h1{top:14px;font-size:26px;white-space:normal;-webkit-text-stroke-width:7px}.tracks .pick{height:100px;border-width:4px}
+  .mini{width:64px;height:64px}.sq,.goBtn{height:100px}.sq{width:92px;border-radius:26px}
+  .act{width:calc(33vw - 14px);height:104px;border-radius:26px}.act.beep{width:70vw}.acts{gap:8px}#players,.zone{display:none}.bay{height:72px;border-width:4px}.bay.sel{border-color:var(--gold);background:#ffe48a}
   #won{margin-top:74px}
 }
 /* short screens put the calls beside the track */
 @media (orientation:landscape) and (max-height:560px){
-  .mini{width:64px;height:64px}#menu{gap:4px}.pick{height:100px!important;border-width:4px}h1{font-size:26px;-webkit-text-stroke-width:7px}.sq,.goBtn{height:100px}.sq{width:100px}.goBtn{font-size:42px}
+  .mini{width:64px;height:64px}#menu{gap:4px;padding:calc(54px + var(--sat)) calc(90px + var(--sar)) calc(8px + var(--sab)) calc(90px + var(--sal))}.tracks .pick{height:104px;border-width:4px}h1{top:12px;font-size:26px;-webkit-text-stroke-width:7px}
+  #menuFoot i{display:none}.sq,.goBtn,#laps{height:92px}.sq{width:92px}.goBtn{font-size:42px;min-width:150px}.goBtn svg{display:none}
   .pad.solo{left:auto;top:80px;align-items:center;padding:4px calc(10px + var(--sar)) calc(8px + var(--sab)) 0}
-  .solo .acts{flex-direction:column;gap:9px}.act{width:124px;height:88px;border-radius:24px}.act.beep{width:124px;height:150px}#players{display:none}
+  .solo .acts{flex-direction:column;gap:9px}.act{width:124px;height:88px;border-radius:24px}.act.beep{width:124px;height:150px}#players,.zone{display:none}.bay{height:72px;border-width:4px}.bay.sel{border-color:var(--gold);background:#ffe48a}
 }
-@media (prefers-reduced-motion:reduce){.goBtn{animation:none}}
+@media (prefers-reduced-motion:reduce){.goBtn{animation:none}.toy{transition:none}}
 </style>
 </head>
 <body>
@@ -143,15 +151,18 @@ h1{margin:0;font-size:clamp(28px,7vmin,66px);line-height:1;color:var(--gold);let
 
 <section id="menu">
   <h1>Pit Stop Sprint</h1>
-  <div class="row cars" id="carRow"></div>
+  <div id="zones"></div>
+  <div class="row" id="carRow"></div>
   <div class="row tracks" id="trackRow"></div>
   <div id="menuFoot">
     <button class="sq" id="paint" aria-label="Paint the car"><svg viewBox="0 0 80 80"><path id="paintDrop" d="M14 34h40v30q0 6-6 6H20q-6 0-6-6z" fill="#e33b3b" stroke="#1c1830" stroke-width="5" stroke-linejoin="round"/><path d="M14 34q20-34 40 0" fill="none" stroke="#1c1830" stroke-width="4"/><path d="m46 30 18-20 8 7-18 20z" fill="#ffc928" stroke="#1c1830" stroke-width="4" stroke-linejoin="round"/></svg></button>
-    <div id="players"><b>Players</b><div id="count" role="group" aria-label="How many players"></div><div id="seats" role="group" aria-label="Where everybody sits"></div></div>
-    <div id="laps" role="group" aria-label="Laps"><button id="lapsUp" aria-label="More laps">+</button><canvas></canvas><button id="lapsDown" aria-label="Fewer laps">−</button></div>
+    <div id="players"><b>Players</b><div id="count" role="group" aria-label="How many players"></div></div>
+    <div id="laps" role="group" aria-label="Laps"><button id="lapsDown" aria-label="Fewer laps">−</button><canvas></canvas><button id="lapsUp" aria-label="More laps">+</button></div>
+    <i></i>
     <button class="goBtn" id="goBtn">GO <svg viewBox="0 0 48 48"><path d="M12 6v36l30-18z" fill="#fff" stroke="#1c1830" stroke-width="5" stroke-linejoin="round"/></svg></button>
     <div id="total" aria-label="Stars"><svg viewBox="0 0 48 48"><use href="#starShape" fill="#ffc928"/></svg><b id="totalN">0</b></div>
   </div>
+  <div id="toys"></div>
 </section>
 
 <div id="pads"></div>
@@ -351,7 +362,7 @@ function makeCar(i,slot){
 }
 function newRace(ti){
   const R=buildTrack(TRACKS[ti]),T={...TRACKS[ti]},n=save.seats.filter(c=>c>=0).length;
-  G={ti,T,R,free:!!T.free,laps:save.laps,len:save.laps*R.L,state:'lights',t:0,lt:0,lit:0,time:0,cars:[],parts:[],pops:[],pads:[],multi:n>1,n,goalN:0,goalDone:false,over:0,flag:false,pits:0};
+  G={ti,T,R,free:!!T.free,laps:save.laps,len:save.laps*R.L,state:'lights',t:0,lt:0,lit:0,time:0,cars:[],parts:[],pops:[],pads:[],multi:n>1,corners:n>1||save.seats[0]<0&&save.seats[1]<0,n,goalN:0,goalDone:false,over:0,flag:false,pits:0};
   setGoal();
   if(!T.free) T.tank=Math.min(T.tank,save.laps*.8);                    // a short race starts with a smaller tank, so there is always a stop to plan
   /* everybody draws a random place on the grid, in every race */
@@ -580,15 +591,15 @@ function watchSpeed(ms){
 function resize(){
   const w=innerWidth,h=innerHeight,dpr=Math.min(SHARP[sharp],devicePixelRatio||1),tall=h>w,side=!tall&&h<=560;
   cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
-  const multi=!!G&&G.multi,small=w<600; let x=0,y=0,aw,ah,turn=tall;
-  if(multi){                                                           // leave the corners to the players
+  const corners=!!G&&G.corners,small=w<600; let x=0,y=0,aw,ah,turn=tall;
+  if(corners){                                                         // leave the corners to the players
     turn=false; const top=G.pads.some(p=>p.seat>1);
     if(tall){ aw=w; const band=clamp((h-aw*.643)/2-10,190,330); document.body.style.setProperty('--ph',band+'px'); y=top?band+22:96; ah=h-y-band-22; }
     else{ x=182; aw=w-x*2; y=86; ah=h-y*2; }
   }else{ aw=w-(side?146:0); ah=h-(side?0:tall?(small?128:192):166); }
   const s=Math.min(aw/(turn?628:976),ah/(turn?976:628));
   V={w,h,dpr,tall:turn,upright:tall,side,s,aw,ah,x,y}; V.x0=x+(aw-(turn?640:1000)*s)/2; V.y0=y+(ah-(turn?1000:640)*s)/2;
-  bg=null; if(G) drawButtons(true); drawCards();
+  bg=null; if(G) drawButtons(true); drawCards(true);
 }
 /* map position to screen position */
 const scr=(x,y)=>V.tall?{x:V.x0+y*V.s,y:V.y0+(1000-x)*V.s}:{x:V.x0+x*V.s,y:V.y0+y*V.s};
@@ -643,7 +654,7 @@ function drawMap(g,T,ti,view,plain){
   };
   /* fans fill the strips beside the track where there is room */
   const gap=(V.tall?V.x0:V.x0)/V.s;
-  if(view&&gap>46&&!(G&&G.multi)){ const d=Math.min(gap-8,96);
+  if(view&&gap>46&&!(G&&G.corners)){ const d=Math.min(gap-8,96);
     if(V.tall) for(const y of [-6-d,646]) for(const x of [170,520]){ stand(g,x,y,300,d,r,ti,false); placed.push([x+75,y+d/2,80],[x+225,y+d/2,80]); }
     else for(const x of [-6-d,1006]){ stand(g,x,200,d,260,r,ti,true); placed.push([x+d/2,265,70],[x+d/2,395,70]); } }
   for(let i=0;i<900&&placed.length<74;i++){
@@ -878,7 +889,7 @@ function drawButtons(force){
     act('both',(g,x,y,u,col)=>{ if(col){ gauge(g,x,y-34*u,30*u,T); wheelIcon(g,x,y-34*u,18*u,T); gasCan(g,x,y+40*u,.8*u,F); return; } gauge(g,x-42*u,y,32*u,T); wheelIcon(g,x-42*u,y,19*u,T); gasCan(g,x+42*u,y,.84*u,F); });
     pic(at('go'),'go'+G.lit+p.ready,(g,w,h)=>{ const u=Math.min(w/216,h/132),col=h>w; if(p.ready) tick(g,w/2,h/2,2*u); else if(G.lit>=3) label(g,'GO',w/2,h/2,Math.min(h*.6,w*.42),'#fff'); else ['#ff4b45','#ffc928','#35c552'].forEach((q,i)=>disc(g,w/2+(col?0:(i-1)*62*u),h/2+(col?(i-1)*62*u:0),25*u,G.lit>i?q:'#8d97aa',5)); });
     pic(at('beep'),'beep',(g,w,h)=>{ const u=Math.min(w/280,h/118),col=w<h*1.2,z=w/5.6; hornIcon(g,col?w/2:w/2-60*u,col?h/2-z:h/2,col?w/96:1.35*u); label(g,'BEEP',col?w/2:w/2+46*u,col?h/2+z*1.5:h/2+2,col?z:44*u,'#fff'); });
-    if(G.multi) pic(at('me'),'me'+c.place,(g,w,h)=>{ const u=Math.min(w/150,h/62); g.fillStyle='#ffffff66'; g.beginPath(); rr(g,6,6,w-12,h-12,16); g.fill(); g.save(); g.translate(w/2-26*u,h/2); g.scale(.86*u,.86*u); drawTop(g,{style:c.style,paint:c.paint},{flat:1}); g.restore(); disc(g,w/2+48*u,h/2,20*u,badgeCol(c.place),4); label(g,String(c.place),w/2+48*u,h/2+1,24*u,'#fff'); });
+    if(G.corners) pic(at('me'),'me'+c.place,(g,w,h)=>{ const u=Math.min(w/150,h/62); g.fillStyle='#ffffff66'; g.beginPath(); rr(g,6,6,w-12,h-12,16); g.fill(); g.save(); g.translate(w/2-26*u,h/2); g.scale(.86*u,.86*u); drawTop(g,{style:c.style,paint:c.paint},{flat:1}); g.restore(); disc(g,w/2+48*u,h/2,20*u,badgeCol(c.place),4); label(g,String(c.place),w/2+48*u,h/2+1,24*u,'#fff'); });
   }
 }
 function hornIcon(g,x,y,k){ g.save(); g.translate(x,y); g.scale(k,k); shape(g,'#ff5a4d',4.5,p=>p.arc(-26,0,14,0,TAU)); shape(g,'#fff',4.5,p=>{p.moveTo(-14,-7);p.lineTo(8,-8);p.quadraticCurveTo(20,-10,30,-24);p.lineTo(30,24);p.quadraticCurveTo(20,10,8,8);p.lineTo(-14,7);p.closePath();}); g.restore(); }
@@ -891,7 +902,7 @@ const vis=(id,on)=>$(id).classList.toggle('hide',!on), cls=(id,c,on)=>$(id).clas
 let uiKey='';
 function syncUi(){
   const st=G?G.state:'menu',play=st==='race'||st==='lights';
-  vis('menu',st==='menu'); vis('finish',st==='finish'); vis('garage',!!G); vis('pads',play); document.body.classList.toggle('multi',play&&G.multi);
+  vis('menu',st==='menu'); vis('finish',st==='finish'); vis('garage',!!G); vis('pads',play); document.body.classList.toggle('multi',play&&G.corners);
   if(!play) return;
   for(const p of G.pads){
     if(!p.el) continue; const c=p.car,calls=st==='race'&&(c.mode!=='race'||canPit(c)),tip=st==='race'?advise(c):null;
@@ -905,7 +916,7 @@ function syncUi(){
 function buildPads(){
   $('pads').innerHTML='';
   for(const p of G.pads){
-    const e=p.el=document.createElement('div'),c=p.car; e.className='pad '+(G.multi?'seat s'+p.seat:'solo'); e.style.setProperty('--car',COLORS[c.paint][0]);
+    const e=p.el=document.createElement('div'),c=p.car; e.className='pad '+(G.corners?'seat s'+p.seat:'solo'); e.style.setProperty('--car',COLORS[c.paint][0]);
     const b=(k,name)=>`<button class="${k==='me'?'me':'act '+k}" aria-label="${name}"><canvas></canvas></button>`;
     e.innerHTML=b('me','Beep the horn')+'<div class="acts">'+b('go','Go')+b('tires','Pit for tires')+b('both','Pit for tires and gas')+b('gas','Pit for gas')+b('beep','Beep the horn')+'</div>';
     $('pads').append(e);
@@ -919,7 +930,10 @@ function anim(id,c){ const e=typeof id==='string'?$(id):id; if(!e) return; e.cla
 /* act on touch-down so it feels instant; keyboard and switch users still get a click */
 function tap(el,fn){ el.addEventListener('pointerdown',e=>{ if(e.button) return; e.preventDefault(); initAudio(); fn(); }); el.addEventListener('click',e=>{ if(e.detail===0){ initAudio(); fn(); } }); }
 
-function begin(){ newRace(save.track); buildPads(); store(); sfx.poke(); syncUi(); resize(); }
+function begin(){
+  if(tiny()&&playing()>1){ const c=myCar(); save.seats=[c,-1,-1,-1]; glow=0; }
+  if(!playing()){ sfx.boing(); anim('zone'+glow,'nope'); return; }     // somebody has to pick a car first
+  newRace(save.track); buildPads(); store(); sfx.poke(); syncUi(); resize(); }
 function toGarage(){ G=null; syncUi(); resize(); sfx.poke(); }
 function showFinish(){
   G.state='finish'; G.over=0; G.conf=[]; rank(); const n=settle();
@@ -928,56 +942,94 @@ function showFinish(){
   for(let i=0;i<n;i++) tone(784*Math.pow(1.19,i),.35,'triangle',.22,.6+i*.5);
   $('fact').textContent=G.T.fact; syncUi();
 }
-/* The numbers say how many people play; the computer drives every other car. The small tablet shows
-   where everybody sits: tap a player to pick their car, or an empty corner to move them there. */
-const SEATS=['Bottom left','Bottom right','Top left','Top right'];
-let seat=save.seats.findIndex(c=>c>=0);
+/* Every car on the start screen is a toy: tap or drag it to a corner and it drives there for the player
+   who sits in that corner. Cars left in the middle are driven by the computer. One corner glows, and
+   the next car tapped goes to it. Phones have no room for corners, so there a tap just picks your car. */
+const SEATS=['Bottom left','Bottom right','Top left','Top right'], TOY_W=200, TOY_H=118;
+let glow=save.seats.findIndex(c=>c>=0);
 const playing=()=>save.seats.filter(c=>c>=0).length;
+const tiny=()=>innerWidth<600||innerWidth>innerHeight&&innerHeight<=560;
+/* z is a corner, or -1 for the middle; two cars that are both in corners trade places */
+function moveCar(c,z){
+  const from=save.seats.indexOf(c); if(from===z) return;
+  const other=z<0?-1:save.seats[z]; if(from>=0) save.seats[from]=other; if(z>=0){ save.seats[z]=c; glow=z; }
+  store(); z<0?sfx.boing():sfx.vroom(); drawCards();
+}
 function setPlayers(n){
-  while(playing()<n){ seat=save.seats.indexOf(-1); save.seats[seat]=[0,1,2,3].find(c=>!save.seats.includes(c)); }
+  while(playing()<n){ glow=save.seats.indexOf(-1); save.seats[glow]=[0,1,2,3].find(c=>!save.seats.includes(c)); }
   while(playing()>n) save.seats[[3,2,1,0].find(i=>save.seats[i]>=0)]=-1;
-  if(save.seats[seat]<0) seat=save.seats.findIndex(c=>c>=0);
+  if(save.seats[glow]<0) glow=save.seats.findIndex(c=>c>=0);
   store(); sfx.honk(n); drawCards();
 }
-function sit(i){
-  if(save.seats[i]<0){ save.seats[i]=save.seats[seat]; save.seats[seat]=-1; }
-  seat=i; store(); sfx.honk(save.seats[i]+1); drawCards();
+function tapCar(c){
+  const at=save.seats.indexOf(c); hop(c);
+  if(tiny()){ save.seats=[c,-1,-1,-1]; glow=0; store(); drawCards(); }
+  else if(at<0) moveCar(c,glow);
+  else if(at===glow) moveCar(c,-1);                                    // the car that is already picked goes back
+  else{ glow=at; drawCards(); }
+}
+function tapZone(z){ if(save.seats[z]>=0){ sfx.honk(save.seats[z]+1); tapCar(save.seats[z]); } else{ glow=z; sfx.poke(); drawCards(); } }
+function hop(c){ const e=$('car'+c); e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); }
+/* a finger that slides carries the car along; one that does not is a tap */
+function toy(c){
+  const e=$('car'+c); let d=null;
+  const over=(x,y)=>[0,1,2,3].find(z=>{ const r=$('zone'+z).getBoundingClientRect(); return r.width&&x>r.left-24&&x<r.right+24&&y>r.top-24&&y<r.bottom+24; });
+  const end=()=>{ d=null; e.classList.remove('drag'); for(let z=0;z<4;z++) cls('zone'+z,'over',false); };
+  e.addEventListener('pointerdown',ev=>{ if(ev.button||d) return; ev.preventDefault(); initAudio(); sfx.honk(c+1); d={id:ev.pointerId,x:ev.clientX,y:ev.clientY,go:false}; try{ e.setPointerCapture(ev.pointerId); }catch(x){} });
+  e.addEventListener('pointermove',ev=>{
+    if(!d||ev.pointerId!==d.id) return; const x=ev.clientX,y=ev.clientY;
+    if(!d.go&&(tiny()||Math.hypot(x-d.x,y-d.y)<14)) return;
+    d.go=true; e.classList.add('drag'); e.style.transform=`translate(${x-TOY_W/2}px,${y-TOY_H/2}px) scale(1.1)`;
+    const z=over(x,y); for(let i=0;i<4;i++) cls('zone'+i,'over',i===z);
+  });
+  e.addEventListener('pointerup',ev=>{
+    if(!d||ev.pointerId!==d.id) return; const go=d.go,z=over(ev.clientX,ev.clientY); end();
+    if(!go) tapCar(c); else{ moveCar(c,z===undefined?-1:z); parkCars(); }
+  });
+  e.addEventListener('pointercancel',ev=>{ if(d&&ev.pointerId===d.id){ end(); parkCars(); } });
+  e.addEventListener('click',ev=>{ if(ev.detail===0){ initAudio(); sfx.honk(c+1); tapCar(c); } });
+}
+/* send every car to where it belongs; top cars turn to face the middle of the table */
+function parkCars(still){
+  for(let c=0;c<4;c++){
+    const e=$('car'+c),z=tiny()?-1:save.seats.indexOf(c),r=$(z<0?'bay'+c:'zone'+z).getBoundingClientRect(); if(!r.width||e.classList.contains('drag')) continue;
+    const up=z>=0&&r.height>r.width*1.05,k=up?Math.min((r.width-22)/TOY_H,(r.height-22)/TOY_W,1.35):Math.min((r.width-8)/TOY_W,(r.height-8)/TOY_H,1.35),a=z<0?0:up?(z>1?90:-90):(z>1?180:0);
+    if(still){ e.classList.add('still'); }
+    e.style.transform=`translate(${r.left+r.width/2-TOY_W/2}px,${r.top+r.height/2-TOY_H/2}px) rotate(${a}deg) scale(${k})`;
+    if(still){ void e.offsetWidth; e.classList.remove('still'); }
+  }
 }
 /* a small robot marks the cars that the computer drives */
 function robotMark(g,x,y,k){ g.save(); g.translate(x,y); g.scale(k,k); g.fillStyle=INK; g.fillRect(-2,-23,4,9); disc(g,0,-23,4,'#ffc928',2.5); box(g,-17,-14,34,27,8,'#dbe4f0',4); disc(g,-7,-2,4,'#2f8bff',2.5); disc(g,7,-2,4,'#2f8bff',2.5); g.fillRect(-7,6,14,3); g.restore(); }
-/* a tiny tablet with one corner lit, to show which player owns a car */
-function seatMark(g,x,y,k,i){ box(g,x-20*k,y-14*k,40*k,28*k,6*k,'#39405a',4); disc(g,x+(i%2?9:-9)*k,y+(i>1?-4:4)*k,6*k,'#ffc928',2.5); }
 function buildMenu(){
-  $('carRow').innerHTML=STYLES.map((s,i)=>`<button class="pick" id="car${i}" aria-label="${s} car"><canvas></canvas></button>`).join('');
+  $('zones').innerHTML=SEATS.map((n,z)=>`<button class="zone" id="zone${z}" aria-label="${n} player"><svg viewBox="0 0 48 48"><path d="M24 8v32M8 24h32" stroke="#1c1830" stroke-width="13" stroke-linecap="round"/><path d="M24 8v32M8 24h32" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></button>`).join('');
+  $('carRow').innerHTML=STYLES.map((s,i)=>`<div class="bay" id="bay${i}"></div>`).join('');
+  $('toys').innerHTML=STYLES.map((s,i)=>`<button class="toy" id="car${i}" aria-label="${s} car"><canvas></canvas></button>`).join('');
   $('trackRow').innerHTML=TRACKS.map((t,i)=>`<button class="pick" id="track${i}" aria-label="${t.name}"><canvas></canvas><span>${t.name}</span></button>`).join('');
-  /* laid out like the tablet itself: top corners first */
   $('count').innerHTML=[1,2,3,4].map(n=>`<button id="count${n}" aria-label="${n} player${n>1?'s':''}">${n}</button>`).join('');
-  for(let n=1;n<5;n++) tap($('count'+n),()=>setPlayers(n));
-  $('seats').innerHTML=[2,3,0,1].map(i=>`<button class="seatBtn" id="seat${i}" aria-label="${SEATS[i]} player"><canvas></canvas></button>`).join('');
   STYLES.forEach((s,i)=>{
-    tap($('car'+i),()=>{ const o=save.seats.indexOf(i); if(o>=0) save.seats[o]=save.seats[seat]; save.seats[seat]=i; store(); sfx.honk(i+1); drawCards(); });
+    toy(i); tap($('zone'+i),()=>tapZone(i)); tap($('count'+(i+1)),()=>setPlayers(i+1));
     tap($('track'+i),()=>{ save.track=i; store(); sfx.poke(); drawCards(); });
-    tap($('seat'+i),()=>{ sit(i); anim('seat'+i,'bump'); });
   });
 }
 function cardCanvas(b){ const c=b.querySelector('canvas'),w=c.clientWidth,h=c.clientHeight; if(!w) return null; const q=Math.min(1.75,devicePixelRatio||1); c.width=w*q; c.height=h*q; const g=c.getContext('2d'); g.setTransform(q,0,0,q,0,0); g.lineJoin='round'; return {g,w,h}; }
-function drawCards(){
+function drawCards(still){
   if(G||!$('carRow').children.length) return;
-  STYLES.forEach((s,i)=>{ const b=$('car'+i),at=save.seats.indexOf(i),on=at>=0,many=playing()>1; b.classList.toggle('sel',at===seat); b.setAttribute('aria-pressed',on); const q=cardCanvas(b); if(!q) return; const {g,w,h}=q,k=Math.min(w/142,h/84);
-    g.fillStyle='#6b7284'; g.fillRect(0,0,w,h); if(on){ g.fillStyle='#ffe48a'; g.fillRect(0,0,w,h); g.fillStyle='#6b7284'; g.fillRect(0,h*.14,w,h*.72); } g.fillStyle='#fff'; g.fillRect(0,h*.14,w,5); g.fillRect(0,h*.86-5,w,5); g.translate(w/2,h/2); g.scale(k,k); g.save(); drawTop(g,{style:s,paint:save.paint[i],tire:1}); g.restore(); g.scale(1/k,1/k); if(!on) robotMark(g,w/2-30,h/2-26,1); else if(many) seatMark(g,w/2-32,h/2-26,1.1,at); });
+  parkCars(still);
+  STYLES.forEach((s,i)=>{ const b=$('car'+i),on=save.seats.includes(i),q=cardCanvas(b); b.setAttribute('aria-pressed',on); cls('bay'+i,'sel',on); if(!q) return; const {g,w,h}=q;
+    g.save(); g.translate(w/2,h/2); g.scale(w/142,w/142); drawTop(g,{style:s,paint:save.paint[i],tire:1}); g.restore(); if(!on) robotMark(g,w-26,h-20,1.15); });
+  save.seats.forEach((c,z)=>{ const e=$('zone'+z); e.style.setProperty('--car',c<0?'transparent':COLORS[save.paint[c]][1]); cls('zone'+z,'full',c>=0); cls('zone'+z,'sel',z===glow); cls('zone'+z,'glow',z===glow&&c<0); e.setAttribute('aria-pressed',c>=0); });
   TRACKS.forEach((T,i)=>{ const b=$('track'+i); b.classList.toggle('sel',save.track===i); b.setAttribute('aria-pressed',save.track===i); const q=cardCanvas(b); if(!q) return; const {g,w,h}=q,k=Math.min(w/1010,(h-24)/650);
     g.save(); g.translate(w/2-500*k,(h-22)/2-320*k); g.scale(k,k); drawMap(g,T,i,false,true); g.restore();
     if(T.free) label(g,'∞',w/2,h*.36,58,'#fff'); else{ flagIcon(g,w/2-36,h*.33,.95); label(g,String(save.laps),w/2+28,h*.33,34,'#fff'); }
     if(save.best[i]){ disc(g,w-32,32,22,badgeCol(save.best[i]),5); label(g,String(save.best[i]),w-32,34,24,'#fff'); } });
   for(let n=1;n<5;n++){ const on=n===playing(); $('count'+n).classList.toggle('sel',on); $('count'+n).setAttribute('aria-pressed',on); }
-  $('seats').classList.toggle('alone',playing()<2);
-  save.seats.forEach((n,i)=>{ const b=$('seat'+i),on=n>=0; b.classList.toggle('in',on); b.classList.toggle('sel',on&&i===seat); b.setAttribute('aria-pressed',on); const q=cardCanvas(b); if(!q) return; const {g,w,h}=q; g.translate(w/2,h/2);
-    if(on){ g.scale(w/118,w/118); drawTop(g,{style:STYLES[n],paint:save.paint[n]},{flat:1}); } else disc(g,0,0,7,'#5b647a',0); });
   const lq=cardCanvas($('laps')); if(lq){ const k=Math.min(1,lq.w/80); flagIcon(lq.g,lq.w/2-30*k,lq.h/2,.62*k); label(lq.g,String(save.laps),lq.w/2+17*k,lq.h/2+1,24*k,'#fff'); }
   $('lapsUp').disabled=save.laps===LAPS[LAPS.length-1]; $('lapsDown').disabled=save.laps===LAPS[0];
-  $('totalN').textContent=save.stars; $('paintDrop').setAttribute('fill',COLORS[save.paint[save.seats[seat]]][0]);
+  $('totalN').textContent=save.stars; $('paintDrop').setAttribute('fill',COLORS[save.paint[myCar()]][0]);
 }
-function repaint(){ const i=save.seats[seat]; let c=save.paint[i]; do c=(c+1)%COLORS.length; while(save.paint.includes(c)); save.paint[i]=c; store(); sfx.paint(); drawCards(); }
+const myCar=()=>save.seats[glow]>=0?save.seats[glow]:Math.max(0,save.seats.find(c=>c>=0)??0);
+function repaint(){ const i=myCar(); hop(i); let c=save.paint[i]; do c=(c+1)%COLORS.length; while(save.paint.includes(c)); save.paint[i]=c; store(); sfx.paint(); drawCards(); }
 function drawMute(){ $('mute').innerHTML='<svg viewBox="0 0 48 48"><path d="M6 18v12h8l12 10V8L14 18z" fill="#ffc928" stroke="#1c1830" stroke-width="4" stroke-linejoin="round"/>'+(save.muted?'<path d="m32 18 11 12m0-12L32 30" stroke="#f0443e" stroke-width="6" stroke-linecap="round"/>':'<path d="M32 17q6 7 0 14m6-20q11 13 0 26" fill="none" stroke="#1c1830" stroke-width="4.5" stroke-linecap="round"/>')+'</svg>'; }
 
 tap($('mute'),()=>{ save.muted=!save.muted; if(master) master.gain.value=save.muted?0:.5; store(); drawMute(); sfx.poke(); });
