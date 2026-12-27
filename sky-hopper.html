@@ -1513,7 +1513,7 @@ const anyFood=not=>{ let f; do f=FOODS[Math.floor(Math.random()*FOODS.length)]; 
 /* seat 5 is for a real passenger: someone playing along picks from the menu */
 function openCabin(){
   const rounds=env().rounds||1, bag=FOODS.slice().sort(()=>Math.random()-.5);
-  S.cabin={t:0,fly:[],drag:null,menu:false,guest:null,hits:[],cheer:0,
+  S.cabin={t:0,fly:[],drag:null,menu:false,guest:null,hits:[],foodPos:{},cheer:0,
     seats:S.pals.map((p,i)=>({k:p.k,shirt:SHIRT[i],want:p.k==='puppy'?'🥛':bag[i],left:rounds-1,mood:'happy',t:0,shake:0}))};
   stick.drag=false; thrDrag=null;
   $('cabin').classList.add('on'); sfx.good();
@@ -1522,7 +1522,7 @@ function closeCabin(){ S.fed=true; if(S.cabin&&cabinDone()) S.fedAll=true; S.cab
 const wants=()=>S.cabin.seats.filter(s=>s.want&&!s.coming);
 const cabinDone=()=>S.cabin.seats.every(s=>!s.want&&!s.left);
 function serve(food,seat){
-  const C=S.cabin, from=C.drag&&C.drag.x!=null?{x:C.drag.x,y:C.drag.y}:C.foodPos[food];
+  const C=S.cabin, from=C.drag&&C.drag.x!=null?{x:C.drag.x,y:C.drag.y}:C.foodPos[food]||{x:0,y:0};
   let to=seat;
   if(!to) to=(C.guest&&C.guest.want===food&&!C.guest.coming)?C.guest:wants().find(s=>s.want===food);
   const ok=!!to&&to.want===food&&!to.coming;
@@ -1727,7 +1727,7 @@ function buildTitle(){
 }
 function board(q){
   initAudio(); mission=q; resetState(); clouds=[]; sideClouds=[]; sceneCache=null;
-  S.playing=true; ['title','missions','done'].forEach(k=>$(k).classList.add('hidden')); $('confetti').innerHTML='';
+  S.playing=true; $('cabin').classList.remove('on'); ['title','missions','done'].forEach(k=>$(k).classList.add('hidden')); $('confetti').innerHTML='';
   sfx.good(); banner(q?q.name.toUpperCase()+'!':'READY?'); if(q) tip(q.say); layoutStick();
 }
 function toTitle(){
