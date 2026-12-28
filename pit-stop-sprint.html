@@ -91,6 +91,9 @@ h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-si
 #menuFoot i{flex-basis:100%;height:0}
 .sq{width:104px;height:104px;border-radius:30px;border:6px solid var(--ink);background:#fff;box-shadow:0 7px 0 var(--ink);display:grid;place-items:center;overflow:hidden}
 .sq:active{transform:translateY(4px)}
+/* once the players are in, this skips the wait for the computer's cars */
+#podium{position:absolute;z-index:20;left:calc(14px + var(--sal));bottom:calc(20px + var(--sab));width:148px;height:110px;background:var(--gold)}
+#podium svg{width:112px;height:78px}
 #paint svg{width:78px;height:78px}
 #players{padding:4px 9px 9px;border:6px solid var(--ink);border-radius:26px;background:#39405a;box-shadow:0 7px 0 var(--ink)}
 #players b{display:block;font-size:18px;line-height:22px;color:#fff;text-align:center}
@@ -127,6 +130,7 @@ h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-si
   .pad.seat{width:calc(50% - 56px);height:var(--ph,250px)}.seat .acts{flex-direction:row}.seat .me{flex:.8}
 }
 @media (orientation:portrait) and (min-width:600px){
+  .start #cornerR{flex-direction:row-reverse}
   #menu{padding:calc(278px + var(--sat)) calc(16px + var(--sar)) calc(200px + var(--sab)) calc(16px + var(--sal))}
   .tracks{grid-template-columns:repeat(2,1fr);width:min(640px,100%)}.tracks .pick{height:12.6vh}.bay{height:110px}
   .zone{width:calc(50% - 20px);height:172px}
@@ -157,6 +161,7 @@ h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-si
 </div>
 <div class="corner" id="cornerR">
   <button class="mini" id="mute" aria-label="Sound on or off"></button>
+  <button class="mini hide" id="full" aria-label="Full screen"></button>
 </div>
 
 <section id="menu">
@@ -176,6 +181,8 @@ h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-si
 </section>
 
 <div id="pads"></div>
+
+<button id="podium" class="sq hide" aria-label="Show the podium"><svg viewBox="0 0 100 70"><g stroke="#1c1830" stroke-width="5" stroke-linejoin="round"><path d="M5 40h30v27H5z" fill="#d5dde8"/><path d="M65 48h30v19H65z" fill="#e79a5c"/><path d="M35 28h30v39H35z" fill="#fff"/><path d="m50 3 4 7 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#ffc928" stroke-width="3.5"/></g></svg></button>
 
 <section id="finish" class="hide">
   <div id="won"></div>
@@ -444,7 +451,7 @@ function step(dt){
   for(const c of G.cars) drive(c,dt);
   rank();
   if(G.nextGoal>0&&(G.nextGoal-=dt)<=0) setGoal();
-  if(G.state==='coast'&&(G.over+=dt)>1.8&&(G.over>5||G.cars.every(c=>!c.mine||c.mode==='out'))) showFinish();   // see the players' cars off first
+  if(G.state==='coast'&&(G.over+=dt)>1.8&&G.cars.every(c=>c.mode==='out')) showFinish();   // wait for every car, or for a tap on the podium button
 }
 function drive(c,dt){
   const R=G.R,s=pos(c);
@@ -485,6 +492,8 @@ function drive(c,dt){
     if(c.done&&mod(s-R.exit,R.L)<90){ const p=spot(c); c.mode='leave'; c.x=p.x; c.y=p.y; return; }
     const e=toPit(c);
     if(!c.mine&&e<260&&!c.call&&!c.asked){ c.asked=true; rivalCall(c); }
+    /* once somebody has won, the crew calls in a player's car that has run dry, so nobody waits long */
+    if(c.mine&&G.flag&&!c.done&&c.gas<=0&&e<260&&!c.call&&!c.asked&&canPit(c)){ c.asked=true; c.call='both'; c.callAt=G.time; c.hop=1; sfx.pit('both'); }
     if(e>400) c.asked=false;
     if(c.call&&canPitNow(c)&&e<c.v*dt*1.5+2){ c.mode='lane'; c.served=false; if(c.mine) sfx.brake(); goal=PIT_O; }
     else{
@@ -497,14 +506,14 @@ function drive(c,dt){
   const L2=c.mode==='lane',want=clamp((goal-c.o)*(L2?7:2.6),-c.v*(L2?1:.42),c.v*(L2?1:.42)); c.side=lerp(c.side,want,1-Math.pow(L2?1e-7:.0004,dt)); c.o+=c.side*dt;
   c.yaw=lerp(c.yaw,Math.atan2(c.side,Math.max(60,c.v)),1-Math.pow(.0005,dt));
   /* the inside of a turn really is a little shorter */
-  const go=c.v*dt/(1-.4*clamp(c.o,-EDGE,EDGE)*k),from=c.d; c.d+=go;
+  const go=c.v*dt/(1-.4*clamp(c.o,-EDGE,EDGE)*k); c.d+=go;
   if(!c.done){
     c.tire=Math.max(0,c.tire-go/(R.L*G.T.tires)*c.wear*(push?PUSH_TIRE:1)); c.gas=Math.max(0,c.gas-go/(R.L*G.T.tank)*c.burn*(push?PUSH_GAS:draft?1-DRAFT_GAS:1));
     if(c.gas<=0&&!c.dry){ c.dry=true; if(c.mine){ sfx.empty(); pop('dry',c); } }
     if(c.mine){ const w=!!advise(c); if(w&&!c.warned) sfx.low(); c.warned=w; }
   }
-  /* once somebody wins, everyone finishes at the end of the lap they are on */
-  if(!G.free&&!c.done&&c.d>0&&(c.d>=G.len||G.flag&&Math.floor(c.d/R.L)>Math.floor(from/R.L))){ c.laps=Math.floor(c.d/R.L); c.done=G.time; G.flag=true; finishLine(c); }
+  /* every car drives the whole race, whoever has already won */
+  if(!G.free&&!c.done&&c.d>=G.len){ c.laps=G.laps; c.done=G.time; G.flag=true; finishLine(c); }
 }
 const gasLaps=c=>c.gas*G.T.tank;
 const canPitNow=c=>G.free||G.len-c.d>G.R.L*.8;
@@ -602,7 +611,7 @@ function service(c,dt){
 function finishLine(c){
   if(!c.mine){ return; }
   sfx.yay();
-  if(G.state==='race'&&G.cars.every(o=>!o.mine||o.done)){ G.state='coast'; G.over=0; sfx.cheer(); for(const o of G.cars) o.call=null; }
+  if(G.state==='race'&&G.cars.every(o=>!o.mine||o.done)){ G.state='coast'; G.over=0; sfx.cheer(); }
 }
 /* a pass counts once a car is clearly in front, so the numbers do not flicker */
 function rank(){
@@ -856,11 +865,11 @@ function flames(g,c){
   for(const y of [-13,13]) for(const [col,l,w] of [['#ff6a2b',40+f*14,11],['#ffd02e',22+f*9,6]])
     shape(g,col,0,p=>{p.moveTo(-42,y-w);p.quadraticCurveTo(-50-l*.4,y-w,-46-l,y);p.quadraticCurveTo(-50-l*.4,y+w,-42,y+w);p.closePath();});
 }
-/* faint lines of air sliding past a car that is drafting; drawn in the car's own frame, nose to the right */
+/* lines of air sliding past a car that is drafting; drawn in the car's own frame, nose to the right */
+const AIR=[[-34,0,46],[34,.45,46],[-42,.62,34],[42,.12,34],[-27,.3,26],[27,.78,26]];
 function windStreaks(g,c){
-  if(c.wind<.05) return; g.lineCap='round'; g.lineWidth=3; g.strokeStyle='#fff';
-  [[-33,0],[33,.45],[-40,.62],[40,.12]].forEach(([y,o],i)=>{
-    const t=calm?.5:mod(G.t*1.5+o,1),x=58-t*120; g.globalAlpha=c.wind*.38*Math.sin(t*Math.PI); g.beginPath(); g.moveTo(x,y); g.lineTo(x-(i<2?34:24),y); g.stroke(); });
+  if(c.wind<.05) return; g.lineCap='round'; g.lineWidth=4; g.strokeStyle='#fff';
+  for(const [y,o,l] of AIR){ const t=calm?.5:mod(G.t*1.6+o,1),x=64-t*130; g.globalAlpha=c.wind*.62*Math.sin(t*Math.PI); g.beginPath(); g.moveTo(x,y); g.lineTo(x-l,y); g.stroke(); }
   g.globalAlpha=1;
 }
 function smoke(p,back,col,k){ if(G.parts.length>90) return; G.parts.push({x:p.x+Math.cos(p.a)*back*.66,y:p.y+Math.sin(p.a)*back*.66,vx:rnd(-9,9),vy:rnd(-9,9),t:0,life:.8*(k||1),r:rnd(5,9)*(k||1),c:col,low:true}); }
@@ -1009,7 +1018,7 @@ const vis=(id,on)=>$(id).classList.toggle('hide',!on), cls=(id,c,on)=>$(id).clas
 let uiKey='';
 function syncUi(){
   const st=G?G.state:'menu',play=st==='race'||st==='lights';
-  vis('menu',st==='menu'); vis('finish',st==='finish'); vis('garage',!!G); vis('pads',play); document.body.classList.toggle('multi',play&&G.corners);
+  vis('menu',st==='menu'); vis('finish',st==='finish'); vis('podium',st==='coast'&&G.over>1.5); vis('garage',!!G); vis('pads',play); document.body.classList.toggle('multi',play&&G.corners); document.body.classList.toggle('start',st==='menu');
   if(!play) return;
   for(const p of G.pads){
     if(!p.el) continue; const c=p.car,calls=st==='race'&&!c.done&&(c.mode!=='race'||canPit(c)),tip=st==='race'?advise(c):null;
@@ -1142,7 +1151,21 @@ function repaint(){ const i=myCar(); hop(i); let c=save.paint[i]; do c=(c+1)%COL
 function drawMute(){ $('mute').innerHTML='<svg viewBox="0 0 48 48"><path d="M6 18v12h8l12 10V8L14 18z" fill="#ffc928" stroke="#1c1830" stroke-width="4" stroke-linejoin="round"/>'+(save.muted?'<path d="m32 18 11 12m0-12L32 30" stroke="#f0443e" stroke-width="6" stroke-linecap="round"/>':'<path d="M32 17q6 7 0 14m6-20q11 13 0 26" fill="none" stroke="#1c1830" stroke-width="4.5" stroke-linecap="round"/>')+'</svg>'; }
 
 tap($('mute'),()=>{ save.muted=!save.muted; if(master) master.gain.value=save.muted?0:.5; store(); drawMute(); sfx.poke(); });
-tap($('goBtn'),begin); tap($('again'),begin); tap($('garage'),toGarage); tap($('paint'),repaint);
+/* full screen, where the browser has it. Browsers allow it on a finished tap only, not on touch-down. */
+const root=document.documentElement,isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function drawFull(){
+  const on=isFull(); $('full').setAttribute('aria-label',on?'Leave full screen':'Full screen');
+  $('full').innerHTML='<svg viewBox="0 0 48 48"><path d="'+(on?'M18 6v12H6M30 6v12h12M18 42V30H6M30 42V30h12':'M6 18V6h12M42 18V6H30M6 30v12h12M42 30v12H30')+'" fill="none" stroke="#1c1830" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+if((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&(root.requestFullscreen||root.webkitRequestFullscreen)){
+  $('full').classList.remove('hide'); drawFull();
+  $('full').addEventListener('pointerdown',()=>{ initAudio(); sfx.poke(); });
+  $('full').addEventListener('click',()=>{
+    try{ const p=isFull()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(root.requestFullscreen||root.webkitRequestFullscreen).call(root); if(p&&p.catch) p.catch(()=>anim('full','nope')); }catch(e){ anim('full','nope'); }
+  });
+  for(const n of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(n,()=>{ drawFull(); resize(); });
+}
+tap($('podium'),()=>{ if(G&&G.state==='coast'){ sfx.star(); showFinish(); } }); tap($('goBtn'),begin); tap($('again'),begin); tap($('garage'),toGarage); tap($('paint'),repaint);
 for(const [id,d] of [['lapsUp',1],['lapsDown',-1]]) tap($(id),()=>{ const n=LAPS[LAPS.indexOf(save.laps)+d]; if(!n) return; save.laps=n; store(); sfx.poke(); drawCards(); });
 
 /* tap a car and it beeps */
@@ -1179,7 +1202,7 @@ function frame(now){
   if(G) for(let i=0;i<2;i++) if(G.state!=='finish') step(dt/2);
   draw(dt);
   if(G&&(G.state==='race'||G.state==='lights')&&(btnT-=dt)<0){ btnT=.12; drawButtons(); }
-  const key=!G?'m':[G.state,G.lit,...G.pads.map(p=>[p.ready,p.car.mode,p.car.call,canPit(p.car),advise(p.car),p.car.push,!!p.car.done].join())].join('|');
+  const key=!G?'m':[G.state,G.lit,G.over>1.5,...G.pads.map(p=>[p.ready,p.car.mode,p.car.call,canPit(p.car),advise(p.car),p.car.push,!!p.car.done].join())].join('|');
   if(key!==uiKey){ uiKey=key; syncUi(); if(G&&(G.state==='race'||G.state==='lights')) drawButtons(); }
   engineSound();
 }
