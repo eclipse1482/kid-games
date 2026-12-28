@@ -381,7 +381,7 @@ const curve=(R,s)=>R.k[(mod(s,R.L)/R.L*R.N)|0], line=(R,s)=>R.o[(mod(s,R.L)/R.L*
 let G=null,paused=false;
 function makeCar(i,slot){
   return {style:STYLES[i],paint:save.paint[i],num:i+1,d:-(48+slot*44),o:slot%2?-20:24,v:0,tire:1,gas:1,call:null,mode:'race',sv:null,
-    mine:save.seats.includes(i),skill:1,done:0,t:0,hop:0,yaw:0,wait:0,stops:0,dry:false,side:0,wind:0,push:false,shiftAt:-9,mood:rnd(1,4),wear:luck(TIRE_LUCK),burn:luck(GAS_LUCK)};
+    mine:save.seats.includes(i),skill:1,done:0,t:0,hop:0,yaw:0,wait:0,stops:0,dry:false,side:0,wind:0,push:false,off:false,shiftAt:-9,mood:rnd(1,4),wear:luck(TIRE_LUCK),burn:luck(GAS_LUCK)};
 }
 function newRace(ti){
   const R=buildTrack(TRACKS[ti]),T={...TRACKS[ti]},n=save.seats.filter(c=>c>=0).length;
@@ -411,7 +411,8 @@ function progress(k){
 const pos=c=>mod(c.d+G.R.fin,G.R.L);
 const toPit=c=>mod(G.R.inn-pos(c),G.R.L);               // road left before the pit entry
 /* no more stops once a stop could not pay for itself */
-const canPit=c=>!c.done&&(G.free||G.len-c.d-toPit(c)>G.R.L*.8);
+const over=c=>!!c.done||c.off;
+const canPit=c=>!over(c)&&(G.free||G.len-c.d-toPit(c)>G.R.L*.8);
 const ACTS={tires:'TIRES',both:'BOTH',gas:'GAS'};
 const actEl=(c,what)=>{ const p=padOf(c); return p&&p.el&&p.el.querySelector('.'+what); };
 
@@ -430,7 +431,7 @@ function callPit(c,what){
 }
 /* the shifter: PUSH for speed, SAVE for gas and tires */
 function shift(c){
-  if(G.state!=='race'||!c.mine||c.done) return false;
+  if(G.state!=='race'||!c.mine||over(c)) return false;
   if(G.time-c.shiftAt<.3) return true;                                 // a small finger bounced
   c.shiftAt=G.time; c.push=!c.push; c.hop=.6; sfx.shift(c.push); return true;
 }
@@ -451,7 +452,7 @@ function step(dt){
   for(const c of G.cars) drive(c,dt);
   rank();
   if(G.nextGoal>0&&(G.nextGoal-=dt)<=0) setGoal();
-  if(G.state==='coast'&&(G.over+=dt)>1.8&&G.cars.every(c=>c.mode==='out')) showFinish();   // wait for every car, or for a tap on the podium button
+  if(G.state==='coast'&&(G.over+=dt)>1.8&&podiumFull()&&G.cars.every(c=>c.mode==='out')) showFinish();   // or sooner, with a tap on the podium button
 }
 function drive(c,dt){
   const R=G.R,s=pos(c);
@@ -467,17 +468,18 @@ function drive(c,dt){
   }
   const k=curve(R,s); if(Math.abs(k)>.002) top*=CORNER;
   /* slipstream: the car in front pushes the air aside, so a car close behind goes faster on less gas */
-  const draft=c.mode==='race'&&!c.done&&c.v>60&&G.cars.some(o=>{ if(o===c||o.mode!=='race'||o.done) return false; const g=mod(o.d-c.d,R.L); return g>CAR_L*.8&&g<DRAFT; });
+  const draft=c.mode==='race'&&!over(c)&&c.v>60&&G.cars.some(o=>{ if(o===c||o.mode!=='race'||over(o)) return false; const g=mod(o.d-c.d,R.L); return g>CAR_L*.8&&g<DRAFT; });
   if(draft) top*=1+DRAFT_UP;
   /* pushing: more speed for a lot more gas and rubber, and none of the gas a draft would save */
-  if(!c.mine) rivalShift(c,dt);
+  if(!c.mine&&!c.off) rivalShift(c,dt);
   const push=pushing(c); if(push) top*=1+PUSH_UP;
   c.wind=lerp(c.wind,draft?1:0,1-Math.pow(.02,dt));                    // the streaks fade in and out
   if(c.gas<=0) top*=EMPTY;
   if(c.done) top=V0*.9;                                                 // the race is over for this car, so it heads for the exit
+  else if(c.off) top=V0*(1+PUSH_UP)*(Math.abs(k)>.002?CORNER:1);        // waved off: flat out to the exit, even on worn tires or no gas
 
   if(c.mode==='lane'){
-    if(c.done) c.served=true;
+    if(over(c)) c.served=true;
     let p=mod(s-R.inn,R.L); if(p>R.L-60) p-=R.L; const b=mod(R.box[c.num-1]-R.inn,R.L),d=b-p;
     top=Math.min(top,PIT_V);
     if(!c.served){
@@ -489,15 +491,15 @@ function drive(c,dt){
     for(const o of G.cars) if(o!==c&&o.mode==='lane'){ const g=o.d-c.d,q=mod(g,R.L); if(q>0&&q<CAR_L+10&&Math.abs(o.o-c.o)<26) top=Math.min(top,o.v*.9); }
     if(p>R.lane&&p<R.lane+200){ c.mode='race'; c.served=false; }
   }else{
-    if(c.done&&mod(s-R.exit,R.L)<90){ const p=spot(c); c.mode='leave'; c.x=p.x; c.y=p.y; return; }
+    if(over(c)&&mod(s-R.exit,R.L)<90){ const p=spot(c); c.mode='leave'; c.x=p.x; c.y=p.y; return; }
     const e=toPit(c);
-    if(!c.mine&&e<260&&!c.call&&!c.asked){ c.asked=true; rivalCall(c); }
+    if(!c.mine&&!c.off&&e<260&&!c.call&&!c.asked){ c.asked=true; rivalCall(c); }
     /* once somebody has won, the crew calls in a player's car that has run dry, so nobody waits long */
     if(c.mine&&G.flag&&!c.done&&c.gas<=0&&e<260&&!c.call&&!c.asked&&canPit(c)){ c.asked=true; c.call='both'; c.callAt=G.time; c.hop=1; sfx.pit('both'); }
     if(e>400) c.asked=false;
     if(c.call&&canPitNow(c)&&e<c.v*dt*1.5+2){ c.mode='lane'; c.served=false; if(c.mine) sfx.brake(); goal=PIT_O; }
     else{
-      goal=c.done?558-EXIT_Y:line(R,s+18);
+      goal=over(c)&&mod(R.exit-s,R.L)<330?558-EXIT_Y:line(R,s+18);
       top=traffic(c,s,top,g=>goal=g,goal);
     }
   }
@@ -507,13 +509,13 @@ function drive(c,dt){
   c.yaw=lerp(c.yaw,Math.atan2(c.side,Math.max(60,c.v)),1-Math.pow(.0005,dt));
   /* the inside of a turn really is a little shorter */
   const go=c.v*dt/(1-.4*clamp(c.o,-EDGE,EDGE)*k); c.d+=go;
-  if(!c.done){
+  if(!over(c)){
     c.tire=Math.max(0,c.tire-go/(R.L*G.T.tires)*c.wear*(push?PUSH_TIRE:1)); c.gas=Math.max(0,c.gas-go/(R.L*G.T.tank)*c.burn*(push?PUSH_GAS:draft?1-DRAFT_GAS:1));
     if(c.gas<=0&&!c.dry){ c.dry=true; if(c.mine){ sfx.empty(); pop('dry',c); } }
     if(c.mine){ const w=!!advise(c); if(w&&!c.warned) sfx.low(); c.warned=w; }
   }
-  /* every car drives the whole race, whoever has already won */
-  if(!G.free&&!c.done&&c.d>=G.len){ c.laps=G.laps; c.done=G.time; G.flag=true; finishLine(c); }
+  /* a win does not stop the others: the race goes on until third place is taken, and then the last car is waved off */
+  if(!G.free&&!c.done&&c.d>=G.len){ c.laps=G.laps; c.done=G.time-(c.d-G.len)/Math.max(c.v,20); G.flag=true; finishLine(c); }
 }
 const gasLaps=c=>c.gas*G.T.tank;
 const canPitNow=c=>G.free||G.len-c.d>G.R.L*.8;
@@ -550,7 +552,7 @@ function advise(c){
 function traffic(c,s,top,set,goal){
   const R=G.R; let lo=-EDGE,hi=EDGE,limit=top;
   for(const o of G.cars){
-    if(o===c||o.mode!=='race'&&!(o.mode==='lane'&&o.o<=EDGE+16)&&!(o.mode==='leave'&&c.done)) continue;
+    if(o===c||o.mode!=='race'&&!(o.mode==='lane'&&o.o<=EDGE+16)&&!(o.mode==='leave'&&over(c)&&mod(R.exit-s,R.L)<330)) continue;
     let g=mod(o.d-c.d,R.L); if(g>R.L/2) g-=R.L;
     if(g<-CAR_L-6||g>175) continue;
     const lat=o.o-c.o;
@@ -574,7 +576,7 @@ function clearSide(c,o){ return !G.cars.some(q=>{ if(q===c||q.mode!=='race') ret
 /* --------------- when to push ---------------
    Pushing costs more than it gains, except with gas to spare at the end. Too soon, and the car runs dry
    before the flag. The game gives no hint about it: working out when to push is the player's job. */
-const pushing=c=>c.push&&c.mode==='race'&&!c.done&&c.gas>0;
+const pushing=c=>c.push&&c.mode==='race'&&!over(c)&&c.gas>0;
 /* rivals push for the flag too, some of them too soon, and now and then just to get past somebody */
 function rivalShift(c,dt){
   if((c.mood-=dt)>0) return;
@@ -585,7 +587,7 @@ function rivalShift(c,dt){
 /* a finished car drives straight on where the track turns, down the exit road and out of the picture.
    The road is one car wide, so whoever is in front goes first and the others slot in behind. */
 function leave(c,dt){
-  let top=V0*.9,first=true;
+  let top=V0*(c.off?1+PUSH_UP:.9),first=true;
   for(const o of G.cars) if(o!==c&&o.mode==='leave'){ const g=o.x-c.x; if((g>0||g===0&&o.num<c.num)&&g<CAR_L+14){ top=Math.min(top,o.v*.55); first=false; } }
   c.v+=clamp(top-c.v,-BRAKE*dt,ACCEL*dt);
   const want=first?clamp((EXIT_Y-c.y)*2.4,-c.v*.4,c.v*.4):0; c.side=lerp(c.side,want,1-Math.pow(.0004,dt)); c.x+=c.v*dt; c.y+=c.side*dt; c.d+=c.v*dt; c.o=558-c.y;
@@ -608,10 +610,16 @@ function service(c,dt){
   c.mode='lane'; c.served=true; c.call=null; c.stops++; c.sv=null;
   if(c.mine){ G.pits++; pop('stop',c,S.real.toFixed(1)); sfx.vroom(); sfx.cheer(); progress(S.what); }
 }
+/* the last car drives off at full speed on whatever lap it is on; a crew working on it lets go */
+function waveOff(c){
+  c.off=true; c.call=null; c.push=false; c.hop=1; sfx.vroom();
+  if(c.mode==='box'){ c.mode='lane'; c.served=true; c.sv=null; }
+}
+const podiumFull=()=>G.cars.filter(c=>c.done).length>2;
 function finishLine(c){
-  if(!c.mine){ return; }
-  sfx.yay();
-  if(G.state==='race'&&G.cars.every(o=>!o.mine||o.done)){ G.state='coast'; G.over=0; sfx.cheer(); }
+  if(c.mine) sfx.yay();
+  if(podiumFull()) for(const o of G.cars) if(!over(o)) waveOff(o);
+  if(G.state==='race'&&(podiumFull()||G.cars.every(o=>!o.mine||o.done))){ G.state='coast'; G.over=0; sfx.cheer(); }
 }
 /* a pass counts once a car is clearly in front, so the numbers do not flicker */
 function rank(){
@@ -841,7 +849,7 @@ function draw(dt){
     const p=spot(c); if(G.state==='lights') p.x+=Math.sin(G.t*40+c.num)*.5;
     g.save(); g.translate(p.x,p.y); g.rotate(p.a); g.scale(q,q);
     const up=Math.sin(c.hop*Math.PI)*.2; if(up>0) g.scale(1+up,1+up);
-    if(pushing(c)) flames(g,c);
+    if(pushing(c)||c.off&&(c.mode==='race'||c.mode==='leave')) flames(g,c);
     if(c.mode==='box') drawBox(g,c,V.tall?Math.PI/2:0); else{ if(racing&&c.mine&&c.mode==='race'){ g.lineWidth=5; g.strokeStyle='#ffc928'; g.beginPath(); rr(g,-62,-37,126,74,26); g.stroke(); } drawTop(g,c,{sy:9+up*40}); if(c.mode==='race') windStreaks(g,c); }
     g.restore();
     if(racing||G.state==='coast'){
