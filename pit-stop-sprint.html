@@ -77,9 +77,12 @@ h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-si
 .pick.sel{border-color:var(--gold);box-shadow:0 0 0 5px var(--ink),0 9px 0 5px var(--ink);transform:translateY(-4px)}
 .pick span{position:absolute;left:0;right:0;bottom:6px;font-size:clamp(18px,2.8vmin,25px);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
 .bay{height:clamp(96px,16vh,130px);border:5px solid #fff;border-radius:22px;background:#6b7284;box-shadow:0 0 0 5px var(--ink)}
-.zone{position:absolute;width:212px;height:calc(50% - 60px);border:6px dashed #fff;border-radius:34px;background:#1c183055;color:#fff}
-.zone svg{width:76px;height:76px;opacity:.9}
-.zone.full{border-style:solid;border-color:var(--ink);background:var(--car)}.zone.full svg{display:none}
+.zone{position:absolute;width:212px;height:calc(50% - 60px);border:6px dashed #fff;border-radius:34px;background:#1c183077;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.zone svg{width:84px;height:84px}
+.zone b{font-size:28px;line-height:1.1;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+.zone.ask{background:var(--gold);border-color:var(--ink)}
+.zone.full{border-style:solid;border-color:var(--ink);background:var(--car)}.zone.full>*{display:none}
 .zone.sel{border-color:var(--gold);box-shadow:0 0 0 5px var(--ink)}.zone.over{background:var(--gold)}
 #zone0,#zone2{left:calc(12px + var(--sal))}#zone1,#zone3{right:calc(12px + var(--sar))}
 #zone0,#zone1{bottom:calc(14px + var(--sab))}#zone2,#zone3{top:calc(96px + var(--sat))}
@@ -88,6 +91,9 @@ h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-si
 .toy canvas{width:100%;height:100%;pointer-events:none}
 .toy.hop canvas{animation:hop .4s}@keyframes hop{40%{transform:scale(1.16)}}
 #menuFoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;width:100%}
+.goBtn.wait{background:#7d879d;animation:none}
+#players.ask{background:var(--gold)}#players.ask b{color:var(--ink)}
+.bay.held{border-color:var(--gold);background:#fff3c4}
 #menuFoot i{flex-basis:100%;height:0}
 .sq{width:104px;height:104px;border-radius:30px;border:6px solid var(--ink);background:#fff;box-shadow:0 7px 0 var(--ink);display:grid;place-items:center;overflow:hidden}
 .sq:active{transform:translateY(4px)}
@@ -171,7 +177,7 @@ h1{position:absolute;top:calc(20px + var(--sat));left:0;right:0;margin:0;font-si
   <div class="row tracks" id="trackRow"></div>
   <div id="menuFoot">
     <button class="sq" id="paint" aria-label="Paint the car"><svg viewBox="0 0 80 80"><path id="paintDrop" d="M14 34h40v30q0 6-6 6H20q-6 0-6-6z" fill="#e33b3b" stroke="#1c1830" stroke-width="5" stroke-linejoin="round"/><path d="M14 34q20-34 40 0" fill="none" stroke="#1c1830" stroke-width="4"/><path d="m46 30 18-20 8 7-18 20z" fill="#ffc928" stroke="#1c1830" stroke-width="4" stroke-linejoin="round"/></svg></button>
-    <div id="players"><b>Players</b><div id="count" role="group" aria-label="How many players"></div></div>
+    <div id="players"><b id="playersT">Players</b><div id="count" role="group" aria-label="How many players"></div></div>
     <div id="laps" role="group" aria-label="Laps"><button id="lapsDown" aria-label="Fewer laps">−</button><canvas></canvas><button id="lapsUp" aria-label="More laps">+</button></div>
     <i></i>
     <button class="goBtn" id="goBtn">GO <svg viewBox="0 0 48 48"><path d="M12 6v36l30-18z" fill="#fff" stroke="#1c1830" stroke-width="5" stroke-linejoin="round"/></svg></button>
@@ -1072,8 +1078,8 @@ function anim(id,c){ const e=typeof id==='string'?$(id):id; if(!e) return; e.cla
 function tap(el,fn){ el.addEventListener('pointerdown',e=>{ if(e.button) return; e.preventDefault(); initAudio(); fn(); }); el.addEventListener('click',e=>{ if(e.detail===0){ initAudio(); fn(); } }); }
 
 function begin(){
-  if(tiny()&&playing()>1){ const c=myCar(); save.seats=[c,-1,-1,-1]; glow=0; }
-  if(!playing()){ sfx.boing(); anim('zone'+glow,'nope'); return; }     // somebody has to pick a car first
+  if(tiny()&&playing()!==1){ const c=myCar(); save.seats=[c,-1,-1,-1]; glow=0; want=1; }
+  if(choosing()){ sfx.boing(); save.seats.forEach((c,z)=>{ if(c<0) anim('zone'+z,'nope'); }); return; }     // first everybody taps a corner
   newRace(save.track); buildPads(); store(); sfx.poke(); syncUi(); resize(); }
 function toGarage(){ G=null; syncUi(); resize(); sfx.poke(); }
 function showFinish(){
@@ -1083,33 +1089,47 @@ function showFinish(){
   for(let i=0;i<n;i++) tone(784*Math.pow(1.19,i),.35,'triangle',.22,.6+i*.5);
   $('fact').textContent=G.T.fact; syncUi();
 }
-/* Every car on the start screen is a toy: tap or drag it to a corner and it drives there for the player
-   who sits in that corner. Cars left in the middle are driven by the computer. One corner glows, and
-   the next car tapped goes to it. Phones have no room for corners, so there a tap just picks your car. */
+/* Picking a number of players empties the corners, and each player taps the corner where they sit. A car
+   drives there for them. After that a tap on another corner moves the picked car there, and a tap on a
+   car in the middle swaps it in. Cars can also be dragged. Cars left in the middle are driven by the
+   computer. Phones have no room for corners, so there a tap just picks your car. */
 const SEATS=['Bottom left','Bottom right','Top left','Top right'], TOY_W=200, TOY_H=118;
-let glow=save.seats.findIndex(c=>c>=0);
+let glow=save.seats.findIndex(c=>c>=0), want=save.seats.filter(c=>c>=0).length, held=-1, was=save.seats.slice();   // picked corner, number of players, car waiting for a corner, who sat where before
 const playing=()=>save.seats.filter(c=>c>=0).length;
 const tiny=()=>innerWidth<600||innerWidth>innerHeight&&innerHeight<=560;
+const choosing=()=>!tiny()&&playing()<want;
 /* z is a corner, or -1 for the middle; two cars that are both in corners trade places */
 function moveCar(c,z){
   const from=save.seats.indexOf(c); if(from===z) return;
-  const other=z<0?-1:save.seats[z]; if(from>=0) save.seats[from]=other; if(z>=0){ save.seats[z]=c; glow=z; }
+  const other=z<0?-1:save.seats[z]; if(from>=0) save.seats[from]=other; if(z>=0){ save.seats[z]=c; glow=z; } held=-1;
   store(); z<0?sfx.boing():sfx.vroom(); drawCards();
 }
 function setPlayers(n){
-  while(playing()<n){ glow=save.seats.indexOf(-1); save.seats[glow]=[0,1,2,3].find(c=>!save.seats.includes(c)); }
-  while(playing()>n) save.seats[[3,2,1,0].find(i=>save.seats[i]>=0)]=-1;
-  if(save.seats[glow]<0) glow=save.seats.findIndex(c=>c>=0);
+  if(playing()) was=save.seats.slice();
+  want=n; held=-1; glow=-1; save.seats=[-1,-1,-1,-1];
+  if(n===4){ for(let z=0;z<4;z++) save.seats[z]=nextCar(z); glow=0; }  // every corner is taken, so there is nothing to choose
   store(); sfx.honk(n); drawCards();
+}
+/* the car for a corner: the one a player holds, or the one that was there before, or any that is free */
+function nextCar(z){
+  const free=[0,1,2,3].filter(c=>!save.seats.includes(c));
+  return held>=0?held:free.includes(was[z])?was[z]:free.find(c=>!was.includes(c))??free[0];
 }
 function tapCar(c){
   const at=save.seats.indexOf(c); hop(c);
-  if(tiny()){ save.seats=[c,-1,-1,-1]; glow=0; store(); drawCards(); }
-  else if(at<0) moveCar(c,glow);
-  else if(at===glow) moveCar(c,-1);                                    // the car that is already picked goes back
-  else{ glow=at; drawCards(); }
+  if(tiny()){ save.seats=[c,-1,-1,-1]; glow=0; want=1; store(); drawCards(); }
+  else if(at>=0) tapZone(at);
+  else if(choosing()){ held=held===c?-1:c; drawCards(); }              // now tap a corner for it
+  else moveCar(c,glow);
 }
-function tapZone(z){ if(save.seats[z]>=0){ sfx.honk(save.seats[z]+1); tapCar(save.seats[z]); } else{ glow=z; sfx.poke(); drawCards(); } }
+function tapZone(z){
+  const c=save.seats[z];
+  if(held>=0) moveCar(held,z);
+  else if(c>=0){ glow=z; sfx.honk(c+1); hop(c); drawCards(); }
+  else moveCar(choosing()?nextCar(z):save.seats[glow],z);
+}
+/* a dragged car can also add a player or take one out */
+function dropCar(c,z){ const all=!choosing(); moveCar(c,z); if(all||playing()>want) want=playing()||1; if(save.seats[glow]===undefined||save.seats[glow]<0) glow=save.seats.findIndex(c=>c>=0); drawCards(); }
 function hop(c){ const e=$('car'+c); e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); }
 /* a finger that slides carries the car along; one that does not is a tap */
 function toy(c){
@@ -1125,7 +1145,8 @@ function toy(c){
   });
   e.addEventListener('pointerup',ev=>{
     if(!d||ev.pointerId!==d.id) return; const go=d.go,z=over(ev.clientX,ev.clientY); end();
-    if(!go) tapCar(c); else{ moveCar(c,z===undefined?-1:z); parkCars(); }
+    if(!go) z===undefined||tiny()?tapCar(c):tapZone(z); else{     // a car may still be driving off when its corner is tapped
+      dropCar(c,z===undefined?-1:z); parkCars(); }
   });
   e.addEventListener('pointercancel',ev=>{ if(d&&ev.pointerId===d.id){ end(); parkCars(); } });
   e.addEventListener('click',ev=>{ if(ev.detail===0){ initAudio(); sfx.honk(c+1); tapCar(c); } });
@@ -1143,7 +1164,7 @@ function parkCars(still){
 /* a small robot marks the cars that the computer drives */
 function robotMark(g,x,y,k){ g.save(); g.translate(x,y); g.scale(k,k); g.fillStyle=INK; g.fillRect(-2,-23,4,9); disc(g,0,-23,4,'#ffc928',2.5); box(g,-17,-14,34,27,8,'#dbe4f0',4); disc(g,-7,-2,4,'#2f8bff',2.5); disc(g,7,-2,4,'#2f8bff',2.5); g.fillRect(-7,6,14,3); g.restore(); }
 function buildMenu(){
-  $('zones').innerHTML=SEATS.map((n,z)=>`<button class="zone" id="zone${z}" aria-label="${n} player"><svg viewBox="0 0 48 48"><path d="M24 8v32M8 24h32" stroke="#1c1830" stroke-width="13" stroke-linecap="round"/><path d="M24 8v32M8 24h32" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></button>`).join('');
+  $('zones').innerHTML=SEATS.map((n,z)=>`<button class="zone" id="zone${z}" aria-label="${n} player"><svg viewBox="0 0 48 48"><g fill="none" stroke-linecap="round"><path d="M24 6a18 18 0 1 0 .01 0M6 22h36M24 24v17" stroke="#1c1830" stroke-width="12"/><path d="M24 6a18 18 0 1 0 .01 0M6 22h36M24 24v17" stroke="#fff" stroke-width="5.5"/></g></svg><b>Sit here</b></button>`).join('');
   $('carRow').innerHTML=STYLES.map((s,i)=>`<div class="bay" id="bay${i}"></div>`).join('');
   $('toys').innerHTML=STYLES.map((s,i)=>`<button class="toy" id="car${i}" aria-label="${s} car"><canvas></canvas></button>`).join('');
   $('trackRow').innerHTML=TRACKS.map((t,i)=>`<button class="pick" id="track${i}" aria-label="${t.name}"><canvas></canvas><span>${t.name}</span></button>`).join('');
@@ -1157,19 +1178,20 @@ function cardCanvas(b){ const c=b.querySelector('canvas'),w=c.clientWidth,h=c.cl
 function drawCards(still){
   if(G||!$('carRow').children.length) return;
   parkCars(still);
-  STYLES.forEach((s,i)=>{ const b=$('car'+i),on=save.seats.includes(i),q=cardCanvas(b); b.setAttribute('aria-pressed',on); cls('bay'+i,'sel',on); if(!q) return; const {g,w,h}=q;
+  STYLES.forEach((s,i)=>{ const b=$('car'+i),on=save.seats.includes(i),q=cardCanvas(b); b.setAttribute('aria-pressed',on); cls('bay'+i,'held',held===i); if(!q) return; const {g,w,h}=q;
     g.save(); g.translate(w/2,h/2); g.scale(w/142,w/142); drawTop(g,{style:s,paint:save.paint[i],tire:1}); g.restore(); if(!on) robotMark(g,w-26,h-20,1.15); });
-  save.seats.forEach((c,z)=>{ const e=$('zone'+z); e.style.setProperty('--car',c<0?'transparent':COLORS[save.paint[c]][1]); cls('zone'+z,'full',c>=0); cls('zone'+z,'sel',z===glow); cls('zone'+z,'glow',z===glow&&c<0); e.setAttribute('aria-pressed',c>=0); });
+  const ask=choosing(); cls('goBtn','wait',ask); cls('players','ask',ask); $('playersT').textContent=ask?'Tap your corner':'Players';
+  save.seats.forEach((c,z)=>{ const e=$('zone'+z); e.style.setProperty('--car',c<0?'transparent':COLORS[save.paint[c]][1]); cls('zone'+z,'full',c>=0); cls('zone'+z,'sel',z===glow); cls('zone'+z,'ask',ask&&c<0); cls('zone'+z,'glow',ask&&c<0); e.setAttribute('aria-pressed',c>=0); });
   TRACKS.forEach((T,i)=>{ const b=$('track'+i); b.classList.toggle('sel',save.track===i); b.setAttribute('aria-pressed',save.track===i); const q=cardCanvas(b); if(!q) return; const {g,w,h}=q,k=Math.min(w/1010,(h-24)/650);
     g.save(); g.translate(w/2-500*k,(h-22)/2-320*k); g.scale(k,k); drawMap(g,T,i,false,true); g.restore();
     if(T.free) label(g,'∞',w/2,h*.36,58,'#fff'); else{ flagIcon(g,w/2-36,h*.33,.95); label(g,String(save.laps),w/2+28,h*.33,34,'#fff'); }
     if(save.best[i]){ disc(g,w-32,32,22,badgeCol(save.best[i]),5); label(g,String(save.best[i]),w-32,34,24,'#fff'); } });
-  for(let n=1;n<5;n++){ const on=n===playing(); $('count'+n).classList.toggle('sel',on); $('count'+n).setAttribute('aria-pressed',on); }
+  for(let n=1;n<5;n++){ const on=n===want; $('count'+n).classList.toggle('sel',on); $('count'+n).setAttribute('aria-pressed',on); }
   const lq=cardCanvas($('laps')); if(lq){ const k=Math.min(1,lq.w/80); flagIcon(lq.g,lq.w/2-30*k,lq.h/2,.62*k); label(lq.g,String(save.laps),lq.w/2+17*k,lq.h/2+1,24*k,'#fff'); }
   $('lapsUp').disabled=save.laps===LAPS[LAPS.length-1]; $('lapsDown').disabled=save.laps===LAPS[0];
   $('totalN').textContent=save.stars; $('paintDrop').setAttribute('fill',COLORS[save.paint[myCar()]][0]);
 }
-const myCar=()=>save.seats[glow]>=0?save.seats[glow]:Math.max(0,save.seats.find(c=>c>=0)??0);
+const myCar=()=>held>=0?held:save.seats[glow]>=0?save.seats[glow]:Math.max(0,save.seats.find(c=>c>=0)??0);
 function repaint(){ const i=myCar(); hop(i); let c=save.paint[i]; do c=(c+1)%COLORS.length; while(save.paint.includes(c)); save.paint[i]=c; store(); sfx.paint(); drawCards(); }
 function drawMute(){ $('mute').innerHTML='<svg viewBox="0 0 48 48"><path d="M6 18v12h8l12 10V8L14 18z" fill="#ffc928" stroke="#1c1830" stroke-width="4" stroke-linejoin="round"/>'+(save.muted?'<path d="m32 18 11 12m0-12L32 30" stroke="#f0443e" stroke-width="6" stroke-linecap="round"/>':'<path d="M32 17q6 7 0 14m6-20q11 13 0 26" fill="none" stroke="#1c1830" stroke-width="4.5" stroke-linecap="round"/>')+'</svg>'; }
 
